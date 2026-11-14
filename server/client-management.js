@@ -139,7 +139,7 @@ export async function updateClient(pool, actor, id, body) {
     const freshActor = await adminPin(db, actor, body.admin_pin);
     await assertClientScope(db, freshActor, id);
     const { rows } = await db.query(
-      `SELECT id,country,pin_hash,role::text AS role,${editableFields.join(",")} FROM users WHERE id=$1 FOR UPDATE`,
+      `SELECT id,country,account_type,pin_hash,role::text AS role,${editableFields.join(",")} FROM users WHERE id=$1 FOR UPDATE`,
       [id],
     );
     const user = rows[0];
@@ -169,7 +169,7 @@ export async function updateClient(pool, actor, id, body) {
     if (duplicate.rows.length) throw fail("Coordonnées déjà utilisées.", 409);
     const payload = { ...values };
     if (
-      user.role === "Client" &&
+      user.role === "Client" && user.account_type !== "business" &&
       ["first_name", "last_name", "middle_name"].some((key) => key in values)
     )
       payload.full_name = [

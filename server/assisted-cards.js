@@ -1,3 +1,4 @@
+import { enterpriseFeeWaived } from "./enterprise.js";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { verifyCustomerConsent } from "./customer-consent.js";
@@ -21,7 +22,8 @@ function product(body) {
     code: `BUY_CARDS_${body.currency}_P_FEE`,
   };
 }
-async function price(db, p, lock = false) {
+async function price(db, p, lock = false, payerId) {
+  if (payerId && (await enterpriseFeeWaived(db, payerId))) return "0";
   const { rows } = await db.query(
     "SELECT fee_tiers FROM fee_structures WHERE transaction_type=$1 AND currency=$2 AND country_code=$3 AND is_active=true" +
       (lock ? " FOR SHARE" : ""),
@@ -69,7 +71,7 @@ export async function quoteCard(pool, actor, id, body, config) {
   const p = product(body);
   return readSnapshot(pool, async (db) => {
     await assertClientScope(db, actor, id);
-    const amount = await price(db, p);
+    const amount = await price(db, p, false, id);
     const nonce = crypto.randomUUID();
     return {
       product: { ...p, price: amount },
@@ -125,7 +127,7 @@ export async function orderAssistedCard(
         "Cette commande a déjà été enregistrée. Actualisez la liste.",
         409,
       );
-    const amount = await price(db, p, true);
+    const amount = await price(db, p, true, id);
     const {
       rows: [same],
     } = await db.query("SELECT $1::numeric=$2::numeric AS same", [

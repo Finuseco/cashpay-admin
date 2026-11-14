@@ -91,7 +91,8 @@
     "WD_ORANGE_MONEY",
     "WD_PAYPAL",
     "WD_VIREMENT_BANKS_FEES",
-    "WG"
+    "WG",
+    "ENTERPRISE_MONTHLY"
   ],
   "notes": {
     "DP": "Les frais de dépôt utilisent DP_GENERAL_FEES dans le parcours de dépôt.",
@@ -99,6 +100,7 @@
     "POS_SALE": "Le moteur de paiement utilise le barème TR.",
     "SALE": "Le moteur de paiement utilise le barème TR.",
     "TV": "Le service TV calcule ses frais dans son parcours dédié.",
-    "MONPAYS_PAGE": "Le service MonPays conserve un tarif de secours de 30 USD si le calcul retourne zéro ; un tarif nul ne rend pas ce service gratuit."
+    "MONPAYS_PAGE": "Le service MonPays conserve un tarif de secours de 30 USD si le calcul retourne zéro ; un tarif nul ne rend pas ce service gratuit pour un client ordinaire. Le compte entreprise activé est exonéré de ces frais.",
+    "ENTERPRISE_MONTHLY": "Forfait entreprise mensuel : montant fixe positif, un seul palier minimum 0 et maximum 0. Les frais CashPay sont exonérés ; les prix des services et les taxes restent dus."
   }
 }

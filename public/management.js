@@ -10,6 +10,12 @@ const operationNames = {
   registrations: "Historique des inscriptions et interventions",
 };
 async function renderClientManagement(user) {
+  enterpriseTariff = null;
+  $("enterprise-open").hidden = true;
+  $("enterprise-panel").hidden = true;
+  $("enterprise-form").reset();
+  $("enterprise-tariff").textContent = "";
+  $("enterprise-result").textContent = "";
   $("client-management").hidden = true;
   $("partner-panel").hidden = true;
   $("edit-client-open").hidden = true;
@@ -25,6 +31,9 @@ async function renderClientManagement(user) {
       if ($("edit-" + field))
         $("edit-" + field).value = managedSnapshot[field] || "";
     $("edit-client-open").hidden = false;
+    $("enterprise-open").hidden =
+      state.session.user.role !== "Admin" ||
+      String(user.status).toLowerCase() !== "active";
     $("partner-open").hidden =
       state.session.user.role !== "Admin" ||
       user.role !== "Client" ||
@@ -341,3 +350,83 @@ new MutationObserver(desktopMenuState).observe(document.body, {
   attributeFilter: ["class"],
 });
 desktopMenuState();
+
+let enterpriseTariff = null;
+const enterpriseCurrency = () =>
+  document.querySelector('[name="enterprise-currency"]:checked').value;
+$("enterprise-open").addEventListener("click", () => {
+  $("enterprise-panel").hidden = !$("enterprise-panel").hidden;
+});
+for (const input of document.querySelectorAll('[name="enterprise-currency"]'))
+  input.addEventListener("change", () => {
+    enterpriseTariff = null;
+    $("enterprise-confirm").checked = false;
+    $("enterprise-tariff").textContent = "Consultez le nouveau forfait.";
+  });
+$("enterprise-quote").addEventListener("click", async () => {
+  const target = state.userId,
+    currency = enterpriseCurrency();
+  enterpriseTariff = null;
+  $("enterprise-confirm").checked = false;
+  $("enterprise-tariff").textContent = "Consultation du forfait…";
+  try {
+    const quote = await api(
+      "/api/users/" + target + "/enterprise?currency=" + currency,
+    );
+    if (target !== state.userId || currency !== enterpriseCurrency()) return;
+    enterpriseTariff = quote;
+    $("enterprise-tariff").textContent =
+      quote.monthlyAmount + " " + quote.monthlyCurrency + " / mois";
+    if (!$("enterprise-company").value)
+      $("enterprise-company").value = quote.companyName;
+  } catch (error) {
+    if (target === state.userId)
+      $("enterprise-tariff").textContent = error.message;
+  }
+});
+$("enterprise-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (clientMutationBusy) return;
+  const quote = enterpriseTariff;
+  if (
+    !quote ||
+    Number(quote.companyId) !== Number(state.userId) ||
+    quote.monthlyCurrency !== enterpriseCurrency()
+  ) {
+    $("enterprise-result").textContent =
+      "Consultez et confirmez le forfait du compte sélectionné.";
+    return;
+  }
+  clientMutationBusy = true;
+  const target = state.userId;
+  try {
+    await api("/api/users/" + target + "/enterprise", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-csrf-token": state.session.csrf,
+      },
+      body: JSON.stringify({
+        companyName: $("enterprise-company").value,
+        managerWallet: $("enterprise-manager").value,
+        monthlyCurrency: quote.monthlyCurrency,
+        acceptedMonthlyAmount: quote.monthlyAmount,
+        pin: $("enterprise-pin").value,
+        active: true,
+      }),
+    });
+    if (target === state.userId) {
+      $("enterprise-result").textContent =
+        "Compte entreprise activé. Le gérant accède à son espace entreprise dans CashPay Web.";
+      await loadProfile();
+      $("app-status").textContent =
+        "Compte entreprise activé. Le gérant accède à son espace entreprise dans CashPay Web.";
+    }
+  } catch (error) {
+    if (target === state.userId)
+      $("enterprise-result").textContent = error.message;
+  } finally {
+    clientMutationBusy = false;
+    $("enterprise-pin").value = "";
+  }
+});

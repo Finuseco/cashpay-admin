@@ -2101,7 +2101,15 @@ L’équipe CashPay All</textarea>
                   type="button"
                   hidden
                 >
-                  Activer comme partenaire
+                  Activer comme partenaire</button
+                ><button
+                  id="enterprise-open"
+                  class="btn btn-outline-primary"
+                  type="button"
+                  hidden
+                >
+                  <i class="mdi mdi-domain" aria-hidden="true"></i> Compte
+                  entreprise et salaires
                 </button>
               </div>
               <div id="client-management" class="card mb-3" hidden>
@@ -2247,6 +2255,111 @@ L’équipe CashPay All</textarea>
                   <p id="edit-client-result" role="status"></p>
                 </div>
               </div>
+              <section id="enterprise-panel" class="card mb-3" hidden>
+                <div class="card-body">
+                  <h2 class="card-title">Compte entreprise et paie</h2>
+                  <p>
+                    Le nom du compte devient celui de l’entreprise. Son ID
+                    Wallet et ses identifiants de connexion sont conservés. Le
+                    titulaire ou le gérant désigné peut gérer les salariés et
+                    les retenues validées.
+                  </p>
+                  <form id="enterprise-form">
+                    <div class="row">
+                      <div class="col-md-6 form-group">
+                        <label for="enterprise-company"
+                          >Nom de l’entreprise</label
+                        ><input
+                          id="enterprise-company"
+                          class="form-control"
+                          minlength="2"
+                          maxlength="160"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 form-group">
+                        <label for="enterprise-manager"
+                          >Wallet personnel du gérant (facultatif)</label
+                        ><input
+                          id="enterprise-manager"
+                          class="form-control"
+                          maxlength="40"
+                        />
+                      </div>
+                    </div>
+                    <fieldset class="form-group">
+                      <legend class="h6">Devise du forfait mensuel</legend>
+                      <div class="d-flex flex-wrap gap-3">
+                        <label
+                          ><input
+                            name="enterprise-currency"
+                            type="radio"
+                            value="USD"
+                            checked
+                          />
+                          USD</label
+                        ><label
+                          ><input
+                            name="enterprise-currency"
+                            type="radio"
+                            value="EUR"
+                          />
+                          EUR</label
+                        ><label
+                          ><input
+                            name="enterprise-currency"
+                            type="radio"
+                            value="CDF"
+                          />
+                          CDF</label
+                        >
+                      </div>
+                    </fieldset>
+                    <button
+                      id="enterprise-quote"
+                      class="btn btn-outline-primary mb-3"
+                      type="button"
+                    >
+                      Consulter le forfait
+                    </button>
+                    <p id="enterprise-tariff" role="status"></p>
+                    <p class="text-muted">
+                      Configurez ENTERPRISE_MONTHLY dans la gestion des frais :
+                      montant fixe, minimum 0 et maximum 0. Le mois d’activation
+                      est facturé en entier, sans prorata. Une facture mensuelle
+                      impayée suspend les nouvelles opérations exonérées.
+                    </p>
+                    <label class="d-block"
+                      ><input
+                        id="enterprise-confirm"
+                        type="checkbox"
+                        required
+                      />
+                      Je confirme le forfait et l’activation de ce compte
+                      entreprise.</label
+                    >
+                    <div class="form-group">
+                      <label for="enterprise-pin">PIN administrateur</label
+                      ><input
+                        id="enterprise-pin"
+                        class="form-control"
+                        type="password"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        pattern="[0-9]{4,6}"
+                        minlength="4"
+                        maxlength="6"
+                        required
+                      />
+                    </div>
+                    <button class="btn btn-primary" type="submit">
+                      <i class="mdi mdi-check-circle" aria-hidden="true"></i>
+                      Activer le mode entreprise
+                    </button>
+                    <p id="enterprise-result" role="status"></p>
+                  </form>
+                </div>
+              </section>
               <div id="partner-panel" class="card mb-3" hidden>
                 <div class="card-body">
                   <h2 class="card-title">Passage au compte Partenaire B2B</h2>

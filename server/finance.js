@@ -12,12 +12,13 @@ export async function financialOverview(
     `${scope} SELECT UPPER(TRIM(currency)) AS currency,type_code, status::text AS status,COUNT(*)::text AS count,COUNT(*)FILTER(WHERE amount IS NULL)::text AS unknown_amounts,COUNT(*)FILTER(WHERE fee IS NULL)::text AS unknown_fees,SUM(amount)::text AS amount,SUM(fee)::text AS fees FROM scoped GROUP BY UPPER(TRIM(currency)),type_code,status::text ORDER BY currency,type_code,status`,
     args.slice(0, 2),
   );
+  const cashpayFee = "fee + CASE WHEN type_code='MKTG_FEE' AND metadata->>'enterpriseMonthly'='true' AND receiver_id IS NULL AND receiver_wallet_id IS NULL THEN COALESCE(amount,0) ELSE 0 END";
   const { rows: fees } = await db.query(
-    `${scope} SELECT UPPER(TRIM(currency)) AS currency,COUNT(*)::text AS count,COUNT(*)FILTER(WHERE fee IS NULL)::text AS unknown_fees,SUM(fee)::text AS fees,SUM(fee)FILTER(WHERE created_at>=date_trunc('month',NOW()))::text AS month_fees FROM scoped WHERE LOWER(status::text)='completed' GROUP BY UPPER(TRIM(currency)) ORDER BY currency`,
+    `${scope} SELECT UPPER(TRIM(currency)) AS currency,COUNT(*)::text AS count,COUNT(*)FILTER(WHERE fee IS NULL)::text AS unknown_fees,SUM(${cashpayFee})::text AS fees,SUM(${cashpayFee})FILTER(WHERE created_at>=date_trunc('month',NOW()))::text AS month_fees FROM scoped WHERE LOWER(status::text)='completed' GROUP BY UPPER(TRIM(currency)) ORDER BY currency`,
     args.slice(0, 2),
   );
   const { rows: monthly } = await db.query(
-    `${scope} SELECT to_char(created_at,'YYYY-MM') AS month,UPPER(TRIM(currency)) AS currency,SUM(fee)::text AS fees,COUNT(*)FILTER(WHERE fee IS NULL)::text AS unknown_fees FROM scoped WHERE LOWER(status::text)='completed' AND created_at>=date_trunc('month',NOW())-INTERVAL '11 months' GROUP BY to_char(created_at,'YYYY-MM'),UPPER(TRIM(currency)) ORDER BY month,currency`,
+    `${scope} SELECT to_char(created_at,'YYYY-MM') AS month,UPPER(TRIM(currency)) AS currency,SUM(${cashpayFee})::text AS fees,COUNT(*)FILTER(WHERE fee IS NULL)::text AS unknown_fees FROM scoped WHERE LOWER(status::text)='completed' AND created_at>=date_trunc('month',NOW())-INTERVAL '11 months' GROUP BY to_char(created_at,'YYYY-MM'),UPPER(TRIM(currency)) ORDER BY month,currency`,
     args.slice(0, 2),
   );
   const { rows: corridors } = await db.query(

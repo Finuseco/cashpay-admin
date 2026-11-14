@@ -1,3 +1,8 @@
+import {
+  enterpriseQuote,
+  activateEnterprise,
+  createEnterpriseMailer,
+} from "./enterprise.js";
 import { serviceRequest } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
@@ -841,6 +846,48 @@ export function createApp({
       try {
         res.json(
           await updateClient(pool, req.admin, userId(req.params.id), req.body),
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  app.get(
+    "/api/users/:id/enterprise",
+    requireStaff,
+    requireAdmin,
+    async (req, res, next) => {
+      try {
+        res.json(
+          await enterpriseQuote(
+            pool,
+            req.admin,
+            userId(req.params.id),
+            String(req.query.currency || "USD"),
+          ),
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  app.post(
+    "/api/users/:id/enterprise",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    verificationLimit,
+    async (req, res, next) => {
+      try {
+        res.json(
+          await activateEnterprise(
+            pool,
+            req.admin,
+            userId(req.params.id),
+            req.body,
+            createEnterpriseMailer(config),
+          ),
         );
       } catch (error) {
         next(error);
