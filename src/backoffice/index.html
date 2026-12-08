@@ -1181,6 +1181,37 @@ L’équipe CashPay All</textarea>
                       <legend class="h5">Identité du titulaire</legend>
                       <div class="row">
                         <div class="col-md-6 form-group">
+                          <label for="create-country">Pays de résidence</label
+                          ><select
+                            id="create-country"
+                            name="countryCode"
+                            class="form-control"
+                            required
+                          ></select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                          <label for="create-account_type">Type de compte</label
+                          ><select
+                            id="create-account_type"
+                            name="account_type"
+                            class="form-control"
+                          >
+                            <option value="national">National</option>
+                            <option value="diaspora">Diaspora</option>
+                          </select>
+                        </div>
+                        <div class="col-12 form-group">
+                          <p
+                            id="create-country-info"
+                            class="alert alert-info mb-0"
+                            role="status"
+                          >
+                            Choisissez d’abord le pays : le portefeuille reçoit la
+                            référence d’agence du pays (CD01 pour la RDC, puis XX01
+                            pour les autres pays) et la devise locale.
+                          </p>
+                        </div>
+                        <div class="col-md-6 form-group">
                           <label for="create-first_name">Prénom</label
                           ><input
                             id="create-first_name"
@@ -1342,26 +1373,6 @@ L’équipe CashPay All</textarea>
                             maxlength="500"
                             required
                           />
-                        </div>
-                        <div class="col-md-6 form-group">
-                          <label for="create-country">Pays de résidence</label
-                          ><select
-                            id="create-country"
-                            name="countryCode"
-                            class="form-control"
-                            required
-                          ></select>
-                        </div>
-                        <div class="col-md-6 form-group">
-                          <label for="create-account_type">Type de compte</label
-                          ><select
-                            id="create-account_type"
-                            name="account_type"
-                            class="form-control"
-                          >
-                            <option value="national">National</option>
-                            <option value="diaspora">Diaspora</option>
-                          </select>
                         </div>
                       </div>
                     </fieldset>

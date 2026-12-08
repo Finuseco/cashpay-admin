@@ -80,6 +80,25 @@ export function createApp({
   app.locals.communications = communications;
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");
+  // Identifie sans ambiguïté ce service : permet de vérifier que le sous-domaine admin
+  // atteint bien cette application et non une autre (site principal, candidatures…).
+  app.use((_req, res, next) => {
+    res.set("X-Cashpay-Service", "admin");
+    next();
+  });
+  // En production, tout hôte différent de l'origine publique configurée est renvoyé vers
+  // l'origine admin (GET/HEAD) ou refusé (autres méthodes). Les hôtes loopback restent
+  // acceptés pour /healthz et pour un proxy qui ne transmet pas l'en-tête Host.
+  const canonicalHost = new URL(config.origin).host.toLowerCase();
+  const loopbackHost = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i;
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || "").toLowerCase();
+    if (!config.production || host === canonicalHost || loopbackHost.test(host))
+      return next();
+    if (["GET", "HEAD"].includes(req.method))
+      return res.redirect(308, config.origin + req.originalUrl);
+    res.status(421).json({ error: "Hôte non autorisé pour l’administration." });
+  });
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -163,7 +182,9 @@ export function createApp({
   app.get("/certificate.js", (_req, res) =>
     res.sendFile(path.join(root, "public/certificate.js")),
   );
-  app.get("/healthz", (_req, res) => res.json({ status: "ok" }));
+  app.get("/healthz", (_req, res) =>
+    res.json({ status: "ok", service: "cashpay-admin" }),
+  );
   app.use("/api", (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
@@ -1036,9 +1057,18 @@ export function createApp({
       }
     },
   );
-  app.use((_req, res) =>
-    res.status(404).json({ error: "Page ou service introuvable." }),
-  );
+  app.use((req, res) => {
+    // Une page inconnue ouverte dans un navigateur ramène à la connexion au lieu d'un JSON brut.
+    if (
+      ["GET", "HEAD"].includes(req.method) &&
+      !req.path.startsWith("/api/") &&
+      !req.path.startsWith("/assets/") &&
+      !req.path.startsWith("/media/") &&
+      req.accepts(["html", "json"]) === "html"
+    )
+      return res.redirect(302, "/login");
+    res.status(404).json({ error: "Page ou service introuvable." });
+  });
   app.use((error, _req, res, _next) => {
     const status =
       error.status ||

@@ -15,6 +15,14 @@ try {
   const server = app.listen(config.port, config.host, () =>
     console.log(`Cashpay Admin écoute sur ${config.host}:${config.port}`),
   );
+  server.on("error", (error) => {
+    console.error(
+      error.code === "EADDRINUSE"
+        ? `[startup] Le port ${config.port} est déjà utilisé par une autre application : le sous-domaine admin répondrait avec elle. Libérez ce port ou changez PORT et le proxy Nginx.`
+        : `[startup] ${error.message}`,
+    );
+    process.exit(1);
+  });
   function close() {
     server.close(() =>
       app.locals.communications

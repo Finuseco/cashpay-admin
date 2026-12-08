@@ -2,6 +2,7 @@ import { assertRegistrationScope } from "./staff-access.js";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import countries from "./registration-countries.json" with { type: "json" };
+import dialCodes from "./dial-codes.json" with { type: "json" };
 const fail = (message, status = 400) =>
   Object.assign(Error(message), { status, expose: true });
 const clean = (body, key, max = 150, required = false) => {
@@ -13,8 +14,14 @@ const clean = (body, key, max = 150, required = false) => {
     throw fail("Champ invalide : " + key);
   return text || null;
 };
+// Référence d'agence d'un pays : code ISO + « 01 » (CD01 pour la RDC, FR01 pour la France…).
+export const agencyReference = (country) => country.code + "01";
 export function registrationCountries() {
-  return countries;
+  return countries.map((country) => ({
+    ...country,
+    agency_reference: agencyReference(country),
+    dial_code: String(dialCodes[country.code] || "").replace(/[^+\d]/g, ""),
+  }));
 }
 export async function createUser(pool, actor, body, { media, sendWelcome }) {
   if (!body || typeof body !== "object" || Array.isArray(body))
@@ -180,7 +187,7 @@ export async function createUser(pool, actor, body, { media, sendWelcome }) {
     );
     if (documentDuplicate.rows.length)
       throw fail("Ce numéro de pièce est déjà enregistré.", 409);
-    const prefix = country.code + "01";
+    const prefix = agencyReference(country);
     const sequence = await client.query(
       "SELECT COALESCE(MAX(SUBSTRING(id_wallet FROM 5)::bigint),0)::text AS last FROM users WHERE id_wallet ~ $1",
       ["^" + prefix + "[0-9]{8}$"],

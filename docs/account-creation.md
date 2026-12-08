@@ -74,3 +74,12 @@ L’outil de stockage ajoute seulement le chemin d’avatars, avec sauvegarde pr
 SQL PGlite isolé et Chromium : fichiers et contrôles d’accès, contenu trompeur refusé, PIN généré, contrat de bienvenue, doublons, rollback, version et PIN Admin, activation partenaire, quatre étapes, certificat PDF A4 d’une page sur le cas vérifié, listes des services et détail vendeurs, menu mobile/desktop. Les notifications utilisent des transports de test hors Git ; aucun message ni compte de production n’est créé. Les réponses positives, ambiguës et négatives SMS sont vérifiées séparément. La réception réelle SMTP/SMS/WhatsApp et les permissions SQL/fichiers/Nginx restent à vérifier après déploiement.
 
 Le rôle AccountManager peut désormais inscrire et corriger les Clients de son pays/province, avec restrictions serveur et consentement du titulaire pour les coordonnées sensibles. Les habilitations et les commandes de cartes assistées sont décrites dans [account-manager.md](account-manager.md).
+
+
+## Pays d'abord, référence d'agence et devise
+
+Le formulaire demande le **pays en premier**. L'Admin peut choisir n'importe quel pays ; un Gestionnaire ne voit que son pays. L'écran affiche la référence d'agence, la devise locale et l'indicatif, puis préremplit l'indicatif du téléphone.
+
+- Portefeuille : `<code ISO>01` + 8 chiffres (`CD01…` pour la RDC, `FR01…` pour la France, etc.), séquence propre à chaque pays.
+- Soldes initiaux à zéro : USD, EUR et la devise du pays (`currency_code` du catalogue).
+- `GET /api/registration/countries` renvoie désormais aussi `agency_reference` et `dial_code`.

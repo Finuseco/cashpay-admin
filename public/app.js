@@ -612,8 +612,31 @@ async function boot() {
       const data = await api("/api/registration/countries");
       const select = $("create-country");
       select.replaceChildren(new Option("Choisir un pays", ""));
-      for (const country of data.countries)
+      // Un gestionnaire ne voit que son pays ; l'Admin choisit n'importe quel pays.
+      const scope = state.session.user;
+      const allowed = data.countries.filter(
+        (country) =>
+          scope.role !== "AccountManager" ||
+          [country.code, country.name].some(
+            (value) =>
+              value.toLowerCase() === String(scope.country || "").toLowerCase(),
+          ),
+      );
+      for (const country of allowed)
         select.add(new Option(country.name, country.code));
+      select.addEventListener("change", () => {
+        const country = allowed.find((item) => item.code === select.value);
+        const info = $("create-country-info");
+        if (!country) {
+          info.textContent =
+            "Choisissez d’abord le pays : le portefeuille reçoit la référence d’agence du pays (CD01 pour la RDC, puis XX01 pour les autres pays) et la devise locale.";
+          return;
+        }
+        info.textContent = `Référence d’agence : ${country.agency_reference} · Devise locale : ${country.currency_code} · Indicatif : ${country.dial_code}. Format du portefeuille : ${country.agency_reference} + 8 chiffres, avec soldes USD, EUR et ${country.currency_code}.`;
+        const phone = $("create-phone");
+        if (!phone.value || /^\+\d{1,4}$/.test(phone.value))
+          phone.value = country.dial_code;
+      });
       $("app-status").textContent =
         "Inscription dans votre périmètre autorisé. Aucun solde initial ni rôle privilégié attribué.";
     } else if (["/users", "/roles"].includes(location.pathname)) {
