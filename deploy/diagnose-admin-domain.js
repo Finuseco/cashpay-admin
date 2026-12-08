@@ -1,12 +1,12 @@
 // Diagnostic en lecture seule : vérifie que le sous-domaine admin atteint bien Cashpay Admin.
-// Usage (sur le VPS) : node deploy/diagnose-admin-domain.js [https://admin.cashpay-all.com] [http://127.0.0.1:8010]
+// Usage (sur le VPS) : node deploy/diagnose-admin-domain.js [https://admin.cashpay-all.com] [http://127.0.0.1:8011]
 // N'écrit aucun fichier et ne modifie aucune configuration.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const publicOrigin = process.argv[2] || "https://admin.cashpay-all.com";
-const localOrigin = process.argv[3] || "http://127.0.0.1:8010";
+const localOrigin = process.argv[3] || "http://127.0.0.1:8011";
 
 export function identify(response, body) {
   const header = response.headers.get("x-cashpay-service");
@@ -44,7 +44,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const local = await probe("Processus local ", localOrigin);
   const remote = await probe("Domaine public  ", publicOrigin);
   const host = new URL(publicOrigin).hostname;
-  const port = new URL(localOrigin).port || "8010";
+  const port = new URL(localOrigin).port || "8011";
   const listener = run("ss", ["-ltnpH", "sport = :" + port]).trim();
   console.log("\nÉcoute du port " + port + " :\n" + (listener || "  (aucun processus)"));
   const config = run("nginx", ["-T"]);

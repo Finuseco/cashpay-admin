@@ -25,3 +25,7 @@ Le script interroge `/healthz` en local et via le domaine. Cashpay Admin répond
 2. Aucun autre bloc n'utilise `*.cashpay-all.com`, `server_name _` ou `default_server` pour le port 443 avec ce certificat.
 3. Le port 8010 appartient à `cashpay-admin` (`pm2 list`, `ss -ltnp 'sport = :8010'`).
 4. `nginx -t` avant `systemctl reload nginx`, puis `curl -I https://admin.cashpay-all.com/healthz`.
+
+## Cause constatée le 8 décembre 2026
+
+Le port 8010 était occupé par l'application des candidatures (réponse `410 endpoint_moved` sur `/healthz`). L'admin ne pouvait pas démarrer et Nginx envoyait `admin.cashpay-all.com` vers cette autre application. L'admin est donc déplacé sur le port **8011** (`deploy/ecosystem.config.cjs`, `deploy/nginx.conf.example`, `.env.example`). Sur un serveur existant : `PORT=8011 pm2 restart cashpay-admin --update-env && pm2 save`, puis remplacer `proxy_pass http://127.0.0.1:8010` par `8011` dans le seul bloc admin de Nginx.

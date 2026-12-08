@@ -11,7 +11,7 @@ module.exports = {
       autorestart: true,
       kill_timeout: 35000,
       max_memory_restart: "512M",
-      env: { NODE_ENV: "production", HOST: "127.0.0.1", PORT: "8010" },
+      env: { NODE_ENV: "production", HOST: "127.0.0.1", PORT: "8011" },
     },
   ],
 };

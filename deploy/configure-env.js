@@ -30,7 +30,7 @@ export async function configureEnvironment(
   const values = {
     NODE_ENV: "production",
     HOST: "127.0.0.1",
-    PORT: "8010",
+    PORT: "8011",
     ADMIN_PUBLIC_ORIGIN: "https://admin.cashpay-all.com",
     ADMIN_SESSION_SECRET: randomBytes(48).toString("base64url"),
     CASH_PAY_PUBLIC_ORIGIN: "https://app.cashpay-all.com",

@@ -52,7 +52,7 @@ export function registrationProxy(source) {
     const body = mask.slice(match.index, end);
     if (
       /server_name\s+admin\.cashpay-all\.com\s*;/.test(body) &&
-      /proxy_pass\s+http:\/\/127\.0\.0\.1:8010\s*;/.test(body)
+      /proxy_pass\s+http:\/\/127\.0\.0\.1:(8010|8011)\s*;/.test(body)
     )
       candidates.push({ start: match.index, end });
   }
