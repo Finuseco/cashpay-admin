@@ -83,3 +83,8 @@ Le formulaire demande le **pays en premier**. L'Admin peut choisir n'importe que
 - Portefeuille : `<code ISO>01` + 8 chiffres (`CD01…` pour la RDC, `FR01…` pour la France, etc.), séquence propre à chaque pays.
 - Soldes initiaux à zéro : USD, EUR et la devise du pays (`currency_code` du catalogue).
 - `GET /api/registration/countries` renvoie désormais aussi `agency_reference` et `dial_code`.
+
+## Cohérence avec le pays
+
+- Un compte **national** exige un téléphone commençant par l'indicatif du pays choisi ; le type **Diaspora** accepte un numéro étranger.
+- La réponse de création renvoie `country`, `country_code`, `currency`, `agency_reference` et `balances` ; l'écran les affiche après création.

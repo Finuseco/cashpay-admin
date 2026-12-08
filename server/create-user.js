@@ -77,6 +77,12 @@ export async function createUser(pool, actor, body, { media, sendWelcome }) {
   const type = body.account_type || "national";
   if (!["national", "diaspora"].includes(type))
     throw fail("Type de compte invalide.");
+  // Un compte national doit porter un numéro du pays choisi (indicatif cohérent avec le pays).
+  const dial = String(dialCodes[country.code] || "").replace(/\D/g, "");
+  if (type === "national" && dial && !phone.slice(1).startsWith(dial))
+    throw fail(
+      `Un compte national ${country.name} exige un téléphone commençant par +${dial}. Choisissez le type Diaspora pour un numéro étranger.`,
+    );
   const birth = clean(body, "birth_date", 10, true),
     date = new Date(birth + "T00:00:00Z");
   if (
@@ -295,7 +301,16 @@ export async function createUser(pool, actor, body, { media, sendWelcome }) {
       await client.query("ROLLBACK").catch(() => {});
       notificationAudit = false;
     }
-    return { ...user, notifications, notificationAudit };
+    return {
+      ...user,
+      country: country.name,
+      country_code: country.code,
+      currency: country.currency_code,
+      agency_reference: agencyReference(country),
+      balances,
+      notifications,
+      notificationAudit,
+    };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     if (error.code === "23505")

@@ -158,7 +158,7 @@ $("create-user-form").addEventListener("submit", async (event) => {
     result.replaceChildren(
       element(
         "p",
-        `Compte créé : ${data.user.full_name} — ${data.user.id_wallet}`,
+        `Compte créé : ${data.user.full_name} — ${data.user.id_wallet} (${data.user.country}, agence ${data.user.agency_reference}, devise ${data.user.currency})`,
         "text-success",
       ),
     );
