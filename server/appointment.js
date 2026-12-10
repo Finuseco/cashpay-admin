@@ -80,6 +80,21 @@ export const roleArticles = {
     powers: ["Utiliser les services partenaires et les clés d'API (test et production) liés à votre compte."],
     duties: ["Garder vos clés secrètes.", "Respecter les règles de liquidité et de conformité des services partenaires."],
   },
+  Seller: {
+    title: "Vendeur CashPay All",
+    powers: ["Publier et vendre vos produits sur la boutique CashPay All.", "Suivre vos commandes et vos paiements."],
+    duties: ["Livrer les produits commandés.", "Respecter les règles de la boutique."],
+  },
+  Publisher: {
+    title: "Éditeur / publicitaire CashPay All",
+    powers: ["Publier des contenus et des annonces sur la plateforme."],
+    duties: ["Respecter les règles de publication.", "Ne diffuser que des contenus licites."],
+  },
+  Guarantor: {
+    title: "Garant CashPay All",
+    powers: ["Garantir les demandes de prêt des clients que vous acceptez de soutenir."],
+    duties: ["Mesurer votre engagement avant chaque garantie.", "Respecter les conditions du prêt garanti."],
+  },
   Client: {
     title: "Client CashPay All",
     powers: ["Utiliser les services CashPay All réservés aux clients."],

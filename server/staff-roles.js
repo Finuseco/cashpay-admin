@@ -14,6 +14,9 @@ export const assignableRoles = {
   Admin: "Administrateur",
   PartnerB2B: "Partenaire B2B",
   AccountManager: "Gestionnaire de compte",
+  Seller: "Vendeur",
+  Publisher: "Éditeur / publicitaire",
+  Guarantor: "Garant (prêts)",
 };
 const scopedRoles = ["Agent", "GlobalAgent", "Manager", "SuperAgent", "SubSuperAgent", "AccountManager"];
 const provincial = ["SubSuperAgent", "GlobalAgent"];
@@ -148,6 +151,20 @@ export async function assignRole(pool, actor, id, body, legacy = false, config =
           `Cette province a déjà un agent global actif (${taken.rows[0].id_wallet}). Retirez-lui d’abord ce rôle : un seul agent global par province.`,
           409,
         );
+    }
+    await db.query("SAVEPOINT role_update");
+    try {
+      await db.query("UPDATE users SET role=$2 WHERE id=$1", [id, body.role]);
+      await db.query("ROLLBACK TO SAVEPOINT role_update");
+    } catch (error) {
+      if (error.code === "23514" || error.code === "22P02")
+        throw deny(
+          "La base de données n’accepte pas encore ce rôle (contrainte users_role_check). Ajoutez « " +
+            body.role +
+            " » à la contrainte puis réessayez.",
+          409,
+        );
+      throw error;
     }
     await db.query(
       "UPDATE users SET role=$2,country=$3,province=$4 WHERE id=$1",
