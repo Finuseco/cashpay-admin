@@ -9,11 +9,16 @@ function serviceControls(busy) {
     document.getElementById(id).disabled = busy;
   if (!busy)
     document.getElementById("service-status").disabled =
-      document.getElementById("service-kind").value !== "tv";
+      document.getElementById("service-kind").value === "claims";
 }
 const serviceState = { page: 0, hasMore: false, busy: false, selection: null };
 async function bootServiceRequests() {
   document.getElementById("service-requests-view").hidden = false;
+  const wanted = new URLSearchParams(location.search).get("kind");
+  if (["tv", "claims", "loans"].includes(wanted)) {
+    $("service-kind").value = wanted;
+    syncServiceStatusOptions();
+  }
   await loadServiceRequests();
 }
 async function loadServiceRequests() {
@@ -22,7 +27,7 @@ async function loadServiceRequests() {
   serviceControls(true);
   const kind = $("service-kind").value;
   $("service-state").textContent = "Chargement…";
-  $("service-status").disabled = kind !== "tv";
+  $("service-status").disabled = kind === "claims";
   try {
     const data = await api(
       `/api/service-requests/${kind}?page=${serviceState.page}&status=${encodeURIComponent($("service-status").value)}`,
@@ -30,9 +35,14 @@ async function loadServiceRequests() {
     serviceState.hasMore = data.hasMore || data.historyHasMore;
     fillRows(
       "service-rows",
-      (kind === "tv" ? data.requests : data.claims).map((row) => {
+      (kind === "tv" ? data.requests : kind === "loans" ? data.loans : data.claims).map((row) => {
         const actions = element("div");
-        for (const [label, action] of kind === "tv" && row.status === "pending"
+        for (const [label, action] of kind === "loans" && row.status === "pending"
+          ? [
+              ["Approuver et créditer", "approve"],
+              ["Rejeter", "reject"],
+            ]
+          : kind === "tv" && row.status === "pending"
           ? [
               ["Activer", "activate"],
               ["Rejeter et rembourser", "reject"],
@@ -75,7 +85,9 @@ async function loadServiceRequests() {
         }
         return [
           `#${row.id} · ${row.full_name || ""} · ${row.id_wallet || ""} · ${row.country || ""}`,
-          kind === "tv"
+          kind === "loans"
+            ? `Crédit ${row.amount} ${row.currency} · ${row.duration} mois · taux ${row.interest_rate} %${row.agent_name ? " · demandé par l’agent " + row.agent_name + " (" + row.agent_wallet + ")" : ""}`
+            : kind === "tv"
             ? `${row.operator_name} · ${row.service_name} · ${row.amount} ${row.currency} · Décodeur ${row.smartcard_number}`
             : `${row.provider} · ${row.expected_amount} ${row.expected_currency} → ${row.receive_in_currency}`,
           `${row.status}${row.processing_status ? " / " + row.processing_status : ""}${row.agent_name ? " · " + row.agent_name + " · " + row.agent_wallet : ""}${row.payment_status ? " · Paiement " + row.payment_status : ""}`,
@@ -112,6 +124,15 @@ async function loadServiceRequests() {
     $("service-next").disabled = !serviceState.hasMore;
   }
 }
+function syncServiceStatusOptions() {
+  const kind = $("service-kind").value;
+  const options =
+    kind === "loans"
+      ? [["pending", "En attente"], ["approved", "Approuvés"], ["rejected", "Rejetés"], ["all", "Tous"]]
+      : [["pending", "En attente"], ["active", "Activés"], ["cancelled", "Annulés / remboursés"], ["all", "Tous"]];
+  $("service-status").replaceChildren(...options.map(([v, l]) => new Option(l, v)));
+}
+$("service-kind").addEventListener("change", syncServiceStatusOptions);
 for (const id of ["service-kind", "service-status"])
   document.getElementById(id).addEventListener("change", () => {
     serviceState.page = 0;

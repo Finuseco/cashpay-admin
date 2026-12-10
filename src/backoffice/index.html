@@ -108,6 +108,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/service-requests?kind=loans"
+              ><span class="menu-icon"><i class="mdi mdi-cash-multiple"></i></span
+              ><span class="menu-title">Crédits (LoanMe)</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/cards"
               ><span class="menu-icon"><i class="mdi mdi-credit-card"></i></span
               ><span class="menu-title">Commandes de cartes</span></a
@@ -174,7 +180,15 @@
             </button>
             <ul class="navbar-nav w-100">
               <li class="nav-item w-100">
-                <span class="nav-link">Cashpay Admin</span>
+                <span class="nav-link d-flex align-items-center"
+                  ><img
+                    src="/assets/images/cashpay-icon.png"
+                    alt=""
+                    width="32"
+                    height="32"
+                    class="mr-2 d-none d-lg-inline"
+                  /><strong>CashPay Admin</strong></span
+                >
               </li>
             </ul>
             <ul class="navbar-nav navbar-nav-right">
@@ -283,6 +297,7 @@
                         <option value="claims">
                           Western Union / MoneyGram / Ria
                         </option>
+                        <option value="loans">Crédits (demandes de prêt)</option>
                       </select>
                     </div>
                     <div class="col-md-4 form-group">
@@ -2702,13 +2717,9 @@ L’équipe CashPay All</textarea>
               class="d-sm-flex justify-content-center justify-content-sm-between"
             >
               <span class="text-muted"
-                >Cashpay Admin — gestion de la base partagée</span
-              ><span class="text-muted"
-                >Template Corona ·
-                <a href="https://www.bootstrapdash.com/" rel="noopener"
-                  >BootstrapDash</a
-                ></span
-              >
+                >© <span id="footer-year">2026</span> CashPay All — Finuseco
+                SARL</span
+              ><span class="text-muted">Powered by CashPay</span>
             </div>
           </footer>
         </div>
