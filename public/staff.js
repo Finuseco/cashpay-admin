@@ -116,7 +116,10 @@ $("staff-role-form").addEventListener("submit", async (event) => {
     await loadProfile();
     $("staff-role-panel").hidden = false;
     $("staff-role-result").textContent =
-      "Nomination enregistrée. Alerte du compte créée et e-mails mis en file d’envoi. Suivi : Communications.";
+      "Nomination enregistrée. Alerte du compte créée et e-mails mis en file d’envoi. " +
+      (result.appointment_email_sent
+        ? "Certificat et article de nomination envoyés par e-mail."
+        : "Certificat de nomination NON envoyé (" + (result.appointment_email_error || "erreur") + ") : vérifiez l’e-mail du compte et la configuration SMTP.");
   } catch (reason) {
     $("staff-role-result").textContent = reason.message;
   } finally {

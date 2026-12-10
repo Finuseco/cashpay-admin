@@ -546,7 +546,7 @@ export function createApp({
     async (req, res, next) => {
       try {
         res.json(
-          await assignRole(pool, req.admin, userId(req.params.id), req.body),
+          await assignRole(pool, req.admin, userId(req.params.id), req.body, false, config),
         );
       } catch (error) {
         next(error);

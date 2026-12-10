@@ -2,18 +2,21 @@ import { adminPin, provisionPartner } from "./client-management.js";
 import { deny, countryCode } from "./staff-access.js";
 import countries from "./countries.json" with { type: "json" };
 import { requireMessageSchema, queueActionNotice } from "./message-outbox.js";
+import { roleArticles, appointmentReference, sendAppointmentEmail } from "./appointment.js";
 
 export const assignableRoles = {
   Client: "Client",
   Agent: "Agent",
+  GlobalAgent: "Agent global",
+  Manager: "Manager",
   SuperAgent: "Super agent",
   SubSuperAgent: "Sous-super agent",
   Admin: "Administrateur",
   PartnerB2B: "Partenaire B2B",
   AccountManager: "Gestionnaire de compte",
 };
-const scopedRoles = ["Agent", "SuperAgent", "SubSuperAgent", "AccountManager"];
-const provincial = ["SubSuperAgent"];
+const scopedRoles = ["Agent", "GlobalAgent", "Manager", "SuperAgent", "SubSuperAgent", "AccountManager"];
+const provincial = ["SubSuperAgent", "GlobalAgent"];
 export async function roleCatalog(pool) {
   const result = await pool.query(
     `SELECT t.typtype,e.enumlabel FROM pg_attribute a JOIN pg_type t ON t.oid=a.atttypid LEFT JOIN pg_enum e ON e.enumtypid=t.oid WHERE a.attrelid='users'::regclass AND a.attname='role' AND NOT a.attisdropped ORDER BY e.enumsortorder`,
@@ -40,7 +43,7 @@ export async function assignAccountManager(pool, actor, id, body) {
     true,
   );
 }
-export async function assignRole(pool, actor, id, body, legacy = false) {
+export async function assignRole(pool, actor, id, body, legacy = false, config = null) {
   if (actor.role !== "Admin" || Number(actor.id) === Number(id))
     throw deny("Vous ne pouvez pas modifier votre propre habilitation.");
   if (
@@ -72,7 +75,7 @@ export async function assignRole(pool, actor, id, body, legacy = false) {
     if (fresh.role !== "Admin") throw deny();
     const target = (
       await db.query(
-        "SELECT id,role::text AS role,country,province,status::text AS status,email,id_wallet FROM users WHERE id=$1 FOR UPDATE",
+        "SELECT id,role::text AS role,country,province,status::text AS status,email,id_wallet,first_name,full_name FROM users WHERE id=$1 FOR UPDATE",
         [id],
       )
     ).rows[0];
@@ -135,6 +138,17 @@ export async function assignRole(pool, actor, id, body, legacy = false) {
         [id],
       );
     }
+    if (body.role === "GlobalAgent") {
+      const taken = await db.query(
+        "SELECT id_wallet,full_name FROM users WHERE role::text='GlobalAgent' AND id<>$1 AND LOWER(TRIM(country))=LOWER(TRIM($2)) AND LOWER(TRIM(COALESCE(province,'')))=LOWER(TRIM($3)) AND LOWER(TRIM(status::text))='active' LIMIT 1",
+        [id, country || "", province],
+      );
+      if (taken.rows[0])
+        throw deny(
+          `Cette province a déjà un agent global actif (${taken.rows[0].id_wallet}). Retirez-lui d’abord ce rôle : un seul agent global par province.`,
+          409,
+        );
+    }
     await db.query(
       "UPDATE users SET role=$2,country=$3,province=$4 WHERE id=$1",
       [
@@ -152,8 +166,8 @@ export async function assignRole(pool, actor, id, body, legacy = false) {
         : target.province,
       agent_period_end: end,
     };
-    await db.query(
-      "INSERT INTO super_agent_interventions(admin_user_id,target_user_id,action_type,detail) VALUES($1,$2,$3,$4)",
+    const intervention = await db.query(
+      "INSERT INTO super_agent_interventions(admin_user_id,target_user_id,action_type,detail) VALUES($1,$2,$3,$4) RETURNING id",
       [
         actor.id,
         id,
@@ -177,11 +191,29 @@ export async function assignRole(pool, actor, id, body, legacy = false) {
       action: "ROLE_ASSIGNMENT",
     });
     await db.query("COMMIT");
+    // Certificat + article de nomination par e-mail (après validation, sans bloquer la nomination).
+    let appointmentEmail = { sent: false, error: "no_email" };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.email || "") && body.role !== "Client") {
+      appointmentEmail = await sendAppointmentEmail(config, target.email.trim(), {
+        reference: appointmentReference(intervention.rows[0]?.id ?? 0, target.id_wallet),
+        date: new Date().toISOString().slice(0, 10),
+        fullName: target.full_name || target.id_wallet,
+        firstName: target.first_name,
+        idWallet: target.id_wallet,
+        country: after.country,
+        province: after.province,
+        previousRole: assignableRoles[target.role] || target.role,
+        agentUntil: end ? new Date(end).toISOString().slice(0, 10) : null,
+        article: roleArticles[body.role] || roleArticles.Client,
+      });
+    }
     return {
       success: true,
       role: body.role,
       notification_id: notificationId,
       agent_period_end: end,
+      appointment_email_sent: appointmentEmail.sent,
+      appointment_email_error: appointmentEmail.error,
     };
   } catch (error) {
     await db.query("ROLLBACK").catch(() => {});
