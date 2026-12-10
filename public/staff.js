@@ -116,6 +116,7 @@ $("staff-role-form").addEventListener("submit", async (event) => {
     await loadProfile();
     $("staff-role-panel").hidden = false;
     $("staff-role-result").textContent =
+      (result.membership_warning ? result.membership_warning + " — " : "") +
       "Nomination enregistrée. Alerte du compte créée et e-mails mis en file d’envoi. " +
       (result.appointment_email_sent
         ? "Certificat et article de nomination envoyés par e-mail."

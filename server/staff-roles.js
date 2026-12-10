@@ -158,6 +158,30 @@ export async function assignRole(pool, actor, id, body, legacy = false, config =
         scopedRoles.includes(body.role) ? province || null : target.province,
       ],
     );
+    // Agent global : habilitation automatique au traitement des demandes Western Union /
+    // MoneyGram / Ria de SA province (table inter_agent_memberships de Cashpay Web).
+    let membershipWarning = null;
+    if (body.role === "GlobalAgent" || target.role === "GlobalAgent") {
+      await db.query("SAVEPOINT inter_membership");
+      try {
+        if (body.role === "GlobalAgent")
+          await db.query(
+            `INSERT INTO inter_agent_memberships(user_id,agency_name,country,kind,appointed_by,active,province)
+             VALUES($1,$2,$3,'agent',$4,TRUE,$5)
+             ON CONFLICT(user_id) DO UPDATE SET agency_name=EXCLUDED.agency_name,country=EXCLUDED.country,kind='agent',province=EXCLUDED.province,active=TRUE,updated_at=NOW()`,
+            [id, `Agent global ${country}${province ? " / " + province : ""}`.slice(0, 160), country, actor.id, province],
+          );
+        else
+          await db.query(
+            "UPDATE inter_agent_memberships SET active=FALSE,updated_at=NOW() WHERE user_id=$1",
+            [id],
+          );
+        await db.query("RELEASE SAVEPOINT inter_membership");
+      } catch (error) {
+        await db.query("ROLLBACK TO SAVEPOINT inter_membership");
+        membershipWarning = "Habilitation Western Union/MoneyGram non enregistrée : " + String(error.message || error).slice(0, 120);
+      }
+    }
     const after = {
       role: body.role,
       country,
@@ -214,6 +238,7 @@ export async function assignRole(pool, actor, id, body, legacy = false, config =
       agent_period_end: end,
       appointment_email_sent: appointmentEmail.sent,
       appointment_email_error: appointmentEmail.error,
+      membership_warning: membershipWarning,
     };
   } catch (error) {
     await db.query("ROLLBACK").catch(() => {});
