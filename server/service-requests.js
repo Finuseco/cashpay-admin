@@ -132,3 +132,32 @@ export async function bannerRequest(config, actor, body, fetchImpl = fetch) {
     throw deny(result.error || "Opération refusée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
   return result;
 }
+
+/** Téléversement d'une vidéo de bannière (binaire) vers le backend CashPay Web. */
+export async function bannerVideoUpload(config, actor, buffer, mime, fetchImpl = fetch) {
+  if (actor.role !== "Admin") throw deny();
+  if (!config.services?.secret) throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
+  if (!["video/mp4", "video/webm"].includes(mime)) throw deny("Vidéo invalide (MP4 ou WebM).", 400);
+  if (!buffer?.length) throw deny("Fichier vide.", 400);
+  const token = jwt.sign(
+    { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
+    config.services.secret,
+    { algorithm: "HS256", expiresIn: 60 },
+  );
+  let response;
+  try {
+    response = await fetchImpl(new URL("/api/v1/admin/banners/media", config.services.origin), {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": mime },
+      body: buffer,
+      redirect: "error",
+      signal: AbortSignal.timeout(120000),
+    });
+  } catch {
+    throw deny("Backend CashPay indisponible.", 503);
+  }
+  let result;
+  try { result = await response.json(); } catch { throw deny("Réponse CashPay invalide : déployer la route des bannières.", 503); }
+  if (!response.ok || result.success !== true) throw deny(result.error || "Téléversement refusé.", 400);
+  return result;
+}

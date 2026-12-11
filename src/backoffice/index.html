@@ -333,9 +333,23 @@
                       <label for="banner-message">Message</label>
                       <textarea id="banner-message" class="form-control" rows="2" maxlength="500"></textarea>
                     </div>
+                    <div class="row" id="banner-media-row">
+                      <div class="col-md-6 form-group">
+                        <label for="banner-media-type">Type de média</label>
+                        <select id="banner-media-type" class="form-control">
+                          <option value="image">Photo (PNG / JPG)</option>
+                          <option value="video">Vidéo (lecture automatique, muette)</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6 form-group" id="banner-video-group" hidden>
+                        <label for="banner-video">Vidéo MP4 / WebM (30 Mo max, format carré conseillé)</label>
+                        <input id="banner-video" class="form-control" type="file" accept="video/mp4,video/webm" />
+                        <input id="banner-video-url" class="form-control mt-2" placeholder="ou lien direct vers un .mp4 https://…" />
+                      </div>
+                    </div>
                     <div class="row">
                       <div class="col-md-6 form-group" id="banner-image-group">
-                        <label for="banner-image">Image PNG / JPG (carré conseillé 1080×1080 ; bannière 1080×300)</label>
+                        <label for="banner-image">Image PNG / JPG (carré conseillé 1080×1080 ; bannière 1080×300) — pour une vidéo : image d’aperçu</label>
                         <input id="banner-image" class="form-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
                         <input id="banner-image-url" class="form-control mt-2" placeholder="ou coller un lien d’image https://…" />
                       </div>
@@ -366,7 +380,7 @@
                         <input id="banner-ends" class="form-control" type="datetime-local" />
                       </div>
                       <div class="col-md-3 form-group" id="banner-repeat-group">
-                        <label for="banner-repeat">Réafficher le pop-up toutes les (heures)</label>
+                        <label for="banner-repeat">Pop-up : montré à la connexion, puis pas avant (heures)</label>
                         <input id="banner-repeat" class="form-control" type="number" min="0" max="720" value="24" />
                       </div>
                       <div class="col-md-3 form-group">

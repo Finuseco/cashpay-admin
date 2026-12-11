@@ -5,6 +5,8 @@ function bannerShowFields() {
   $("banner-update-fields").hidden = placement !== "update";
   $("banner-repeat-group").hidden = placement !== "popup";
   $("banner-image-group").hidden = false;
+  $("banner-media-row").hidden = placement === "update";
+  $("banner-video-group").hidden = placement === "update" || $("banner-media-type").value !== "video";
 }
 function bannerReset() {
   $("banner-form").reset();
@@ -28,6 +30,8 @@ function bannerFill(b) {
   $("banner-message").value = b.message || "";
   $("banner-link").value = b.link_url || "";
   $("banner-image-url").value = b.image_url || "";
+  $("banner-media-type").value = b.media_type || "image";
+  $("banner-video-url").value = b.video_url || "";
   $("banner-version-name").value = b.version_name || "";
   $("banner-version-code").value = b.version_code || "";
   $("banner-force").checked = !!b.force_update;
@@ -66,6 +70,7 @@ async function bannerLoad() {
     data.banners.map((b) => {
       const img = element("img");
       img.src = b.image_url || "";
+      if (b.media_type === "video") img.alt = "vidéo";
       img.alt = "";
       img.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:8px";
       if (!b.image_url) img.hidden = true;
@@ -91,6 +96,7 @@ async function bannerLoad() {
 async function bootBanners() {
   $("banners-view").hidden = false;
   $("banner-placement").addEventListener("change", bannerShowFields);
+  $("banner-media-type").addEventListener("change", bannerShowFields);
   $("banner-reset").addEventListener("click", bannerReset);
   $("banner-image").addEventListener("change", () => {
     const f = $("banner-image").files[0];
@@ -104,6 +110,19 @@ async function bootBanners() {
     try {
       const placement = $("banner-placement").value;
       const image_data = await bannerFile($("banner-image").files[0]);
+      let video_url = $("banner-video-url").value;
+      const video = $("banner-video").files[0];
+      if (placement !== "update" && $("banner-media-type").value === "video" && video) {
+        if (video.size > 30 * 1024 * 1024) throw Error("Vidéo trop lourde (30 Mo maximum).");
+        $("banner-state").textContent = "Envoi de la vidéo…";
+        const up = await api("/api/banners/video", {
+          method: "POST",
+          headers: { "content-type": video.type, "x-csrf-token": state.session.csrf },
+          body: video,
+          timeoutMs: 180000,
+        });
+        video_url = up.url;
+      }
       const body = {
         id: $("banner-id").value || undefined,
         placement,
@@ -114,6 +133,8 @@ async function bootBanners() {
         link_url: $("banner-link").value,
         image_url: $("banner-image-url").value,
         image_data,
+        media_type: placement === "update" ? "image" : $("banner-media-type").value,
+        video_url,
         version_name: $("banner-version-name").value,
         version_code: $("banner-version-code").value,
         force_update: $("banner-force").checked,

@@ -3,7 +3,7 @@ import {
   activateEnterprise,
   createEnterpriseMailer,
 } from "./enterprise.js";
-import { serviceRequest, bannerRequest } from "./service-requests.js";
+import { serviceRequest, bannerRequest, bannerVideoUpload } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
   pricingCatalog,
@@ -121,6 +121,7 @@ export function createApp({
   );
   app.use("/api/registration/media", express.json({ limit: "8mb" }));
   app.use("/api/communications", express.json({ limit: "128kb" }));
+  app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
   app.use(
     "/api/communication-assets",
@@ -385,6 +386,22 @@ export function createApp({
     }
   });
   app.post(
+    "/api/banners/video",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    async (req, res, next) => {
+      try {
+        res.json(
+          await bannerVideoUpload(config, req.admin, req.body, String(req.headers["content-type"] || "").split(";")[0]),
+        );
+      } catch (e) {
+        next(e);
+      }
+    },
+  );
+  app.post(
     "/api/banners",
     originGuard,
     requireStaff,
@@ -393,7 +410,7 @@ export function createApp({
     async (req, res, next) => {
       try {
         const b = req.body || {};
-        const allowed = ["id","action","placement","title","message","image_url","image_data","link_url","platform","version_name","version_code","force_update","dismissible","repeat_hours","priority","active","starts_at","ends_at"];
+        const allowed = ["id","action","placement","title","message","media_type","video_url","image_url","image_data","link_url","platform","version_name","version_code","force_update","dismissible","repeat_hours","priority","active","starts_at","ends_at"];
         const clean = {};
         for (const k of allowed) if (b[k] !== undefined) clean[k] = b[k];
         res.json(await bannerRequest(config, req.admin, clean));
