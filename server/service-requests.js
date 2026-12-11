@@ -94,3 +94,41 @@ export async function serviceRequest(
     );
   return result;
 }
+
+/** Relais des bannières mobiles (liste / création / modification / activation / suppression). */
+export async function bannerRequest(config, actor, body, fetchImpl = fetch) {
+  if (actor.role !== "Admin") throw deny();
+  if (!config.services?.secret)
+    throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
+  const target = new URL("/api/v1/admin/banners", config.services.origin);
+  const token = jwt.sign(
+    { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
+    config.services.secret,
+    { algorithm: "HS256", expiresIn: 60 },
+  );
+  let response;
+  try {
+    response = await fetchImpl(target, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "application/json",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: "error",
+      signal: AbortSignal.timeout(30000),
+    });
+  } catch {
+    throw deny("Backend CashPay indisponible.", 503);
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw deny("Réponse CashPay invalide : déployer la route /api/v1/admin/banners et la migration app_banners.", 503);
+  }
+  if (!response.ok || result.success !== true)
+    throw deny(result.error || "Opération refusée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
+  return result;
+}

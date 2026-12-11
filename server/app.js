@@ -3,7 +3,7 @@ import {
   activateEnterprise,
   createEnterpriseMailer,
 } from "./enterprise.js";
-import { serviceRequest } from "./service-requests.js";
+import { serviceRequest, bannerRequest } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
   pricingCatalog,
@@ -121,6 +121,7 @@ export function createApp({
   );
   app.use("/api/registration/media", express.json({ limit: "8mb" }));
   app.use("/api/communications", express.json({ limit: "128kb" }));
+  app.use("/api/banners", express.json({ limit: "6mb" }));
   app.use(
     "/api/communication-assets",
     express.raw({
@@ -148,6 +149,9 @@ export function createApp({
   );
   app.get("/app.js", (_req, res) =>
     res.sendFile(path.join(root, "public/app.js")),
+  );
+  app.get("/banners.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/banners.js")),
   );
   app.get("/service-requests.js", (_req, res) =>
     res.sendFile(path.join(root, "public/service-requests.js")),
@@ -372,6 +376,31 @@ export function createApp({
         assistedCards: true,
       },
     }),
+  );
+  app.get("/api/banners", requireStaff, requireAdmin, async (req, res, next) => {
+    try {
+      res.json(await bannerRequest(config, req.admin));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post(
+    "/api/banners",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    async (req, res, next) => {
+      try {
+        const b = req.body || {};
+        const allowed = ["id","action","placement","title","message","image_url","image_data","link_url","platform","version_name","version_code","force_update","dismissible","repeat_hours","priority","active","starts_at","ends_at"];
+        const clean = {};
+        for (const k of allowed) if (b[k] !== undefined) clean[k] = b[k];
+        res.json(await bannerRequest(config, req.admin, clean));
+      } catch (e) {
+        next(e);
+      }
+    },
   );
   app.get(
     "/api/service-requests/:kind",
@@ -1027,6 +1056,7 @@ export function createApp({
       "/exchange-rates",
       "/communications",
       "/service-requests",
+      "/banners",
       "/roles",
     ],
     async (req, res, next) => {
@@ -1045,6 +1075,7 @@ export function createApp({
               "/exchange-rates",
               "/communications",
               "/service-requests",
+              "/banners",
               "/roles",
             ].includes(req.path)
           )

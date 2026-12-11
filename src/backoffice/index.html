@@ -108,6 +108,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/banners"
+              ><span class="menu-icon"><i class="mdi mdi-image-multiple"></i></span
+              ><span class="menu-title">Bannières et annonces</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/service-requests?kind=loans"
               ><span class="menu-icon"><i class="mdi mdi-cash-multiple"></i></span
               ><span class="menu-title">Crédits (LoanMe)</span></a
@@ -279,6 +285,108 @@
                   ><a href="/cards" class="btn btn-outline-primary"
                     >Demandes de cartes</a
                   >
+                </div>
+              </div>
+            </section>
+            <section id="banners-view" hidden>
+              <h1 class="page-title mb-3">
+                <i class="mdi mdi-image-multiple" aria-hidden="true"></i>
+                Bannières et annonces (Android et iOS)
+              </h1>
+              <div class="card mb-4">
+                <div class="card-body">
+                  <form id="banner-form" novalidate>
+                    <input type="hidden" id="banner-id" />
+                    <div class="row">
+                      <div class="col-md-4 form-group">
+                        <label for="banner-placement">Emplacement</label>
+                        <select id="banner-placement" class="form-control">
+                          <option value="popup">Pop-up carré (avec croix de fermeture)</option>
+                          <option value="agent_below">Bannière sous le statut agent (accueil)</option>
+                          <option value="update">Mise à jour de l’application (APK / IPA)</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label for="banner-platform">Plateforme</label>
+                        <select id="banner-platform" class="form-control">
+                          <option value="all">Android et iOS</option>
+                          <option value="android">Android seulement</option>
+                          <option value="ios">iOS seulement</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label for="banner-priority">Priorité (plus grand = d’abord)</label>
+                        <input id="banner-priority" class="form-control" type="number" value="0" />
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6 form-group">
+                        <label for="banner-title">Titre</label>
+                        <input id="banner-title" class="form-control" maxlength="120" />
+                      </div>
+                      <div class="col-md-6 form-group">
+                        <label for="banner-link">Lien au clic (article, page, fichier à télécharger)</label>
+                        <input id="banner-link" class="form-control" placeholder="https://…" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="banner-message">Message</label>
+                      <textarea id="banner-message" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6 form-group" id="banner-image-group">
+                        <label for="banner-image">Image PNG / JPG (carré conseillé 1080×1080 ; bannière 1080×300)</label>
+                        <input id="banner-image" class="form-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                        <input id="banner-image-url" class="form-control mt-2" placeholder="ou coller un lien d’image https://…" />
+                      </div>
+                      <div class="col-md-6 form-group">
+                        <img id="banner-preview" alt="" style="max-width:180px;max-height:180px;border-radius:12px" hidden />
+                      </div>
+                    </div>
+                    <div class="row" id="banner-update-fields" hidden>
+                      <div class="col-md-4 form-group">
+                        <label for="banner-version-name">Version (ex. 2.1.0)</label>
+                        <input id="banner-version-name" class="form-control" />
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label for="banner-version-code">Code de version (nombre, ex. 21)</label>
+                        <input id="banner-version-code" class="form-control" type="number" />
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label><input id="banner-force" type="checkbox" /> Mise à jour obligatoire</label>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-3 form-group">
+                        <label for="banner-starts">Début (facultatif)</label>
+                        <input id="banner-starts" class="form-control" type="datetime-local" />
+                      </div>
+                      <div class="col-md-3 form-group">
+                        <label for="banner-ends">Fin (facultatif)</label>
+                        <input id="banner-ends" class="form-control" type="datetime-local" />
+                      </div>
+                      <div class="col-md-3 form-group" id="banner-repeat-group">
+                        <label for="banner-repeat">Réafficher le pop-up toutes les (heures)</label>
+                        <input id="banner-repeat" class="form-control" type="number" min="0" max="720" value="24" />
+                      </div>
+                      <div class="col-md-3 form-group">
+                        <label><input id="banner-active" type="checkbox" checked /> Active</label>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary mr-2" type="submit">Publier</button>
+                    <button class="btn btn-outline-secondary" type="button" id="banner-reset">Nouvelle bannière</button>
+                    <p id="banner-state" role="status" class="mt-3"></p>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table">
+                      <thead><tr><th>Aperçu</th><th>Emplacement</th><th>Titre / lien</th><th>Période</th><th>Clics</th><th>État</th><th>Actions</th></tr></thead>
+                      <tbody id="banner-rows"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </section>
@@ -2726,6 +2834,7 @@ L’équipe CashPay All</textarea>
     <script src="/assets/js/off-canvas.js"></script>
     <script src="/assets/js/misc.js"></script>
     <script src="/service-requests.js" defer></script>
+    <script src="/banners.js" defer></script>
     <script src="/profile.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/registration.js" defer></script>
