@@ -1,6 +1,7 @@
 import { adminPin, provisionPartner } from "./client-management.js";
 import { deny, countryCode } from "./staff-access.js";
 import countries from "./countries.json" with { type: "json" };
+import provincesByCountry from "./provinces.json" with { type: "json" };
 import { requireMessageSchema, queueActionNotice } from "./message-outbox.js";
 import { roleArticles, appointmentReference, sendAppointmentEmail } from "./appointment.js";
 
@@ -31,6 +32,7 @@ export async function roleCatalog(pool) {
       .filter(([code]) => !isEnum || available.has(code))
       .map(([code, label]) => ({ code, label })),
     countries,
+    provinces: provincesByCountry,
     scoped_roles: scopedRoles,
     provincial_roles: provincial,
   };
@@ -59,7 +61,7 @@ export async function assignRole(pool, actor, id, body, legacy = false, config =
     throw deny("Motif de 10 à 500 caractères requis.", 400);
   if (body.province !== undefined && typeof body.province !== "string")
     throw deny("Province invalide.", 400);
-  const province =
+  let province =
     typeof body.province === "string" ? body.province.trim() : "";
   if (province.length > 150 || /[\x00-\x1f]/.test(province))
     throw deny("Province invalide.", 400);
@@ -105,6 +107,25 @@ export async function assignRole(pool, actor, id, body, legacy = false, config =
     const country = code
       ? countries.find((c) => c.code === code).name
       : target.country;
+    // Pays choisi => province obligatoire et valide pour les rôles à périmètre.
+    if (scopedRoles.includes(body.role)) {
+      const effective =
+        code ||
+        countries.find(
+          (c) =>
+            c.code.toLowerCase() === String(target.country || "").trim().toLowerCase() ||
+            c.name.toLowerCase() === String(target.country || "").trim().toLowerCase(),
+        )?.code;
+      const list = provincesByCountry[effective] || [];
+      if (list.length) {
+        if (!province)
+          throw deny("Choisissez la province : elle est obligatoire quand un pays est attribué.", 400);
+        const exact = list.find((p) => p.toLowerCase() === province.toLowerCase());
+        if (!exact)
+          throw deny("Cette province n’appartient pas au pays choisi. Sélectionnez-la dans la liste.", 400);
+        province = exact;
+      }
+    }
     let end = null;
     if (body.role === "Agent") {
       const days = Number(body.agent_days);

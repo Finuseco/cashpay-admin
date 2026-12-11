@@ -2463,7 +2463,7 @@ L’équipe CashPay All</textarea>
                     alerte dans le compte et e-mails au titulaire et à
                     l’administrateur. Aucun solde n’est modifié.
                   </p>
-                  <form id="staff-role-form">
+                  <form id="staff-role-form" novalidate>
                     <div class="form-group">
                       <label for="staff-role">Rôle</label
                       ><select id="staff-role" class="form-control"></select>
@@ -2475,13 +2475,9 @@ L’équipe CashPay All</textarea>
                     </div>
                     <div class="form-group">
                       <label for="staff-province"
-                        >Province attribuée (facultatif : sinon tout le
-                        pays)</label
-                      ><input
-                        id="staff-province"
-                        class="form-control"
-                        maxlength="150"
-                      />
+                        >Province attribuée (obligatoire si un pays est
+                        attribué)</label
+                      ><select id="staff-province" class="form-control"></select>
                     </div>
                     <div id="staff-agent-fields" class="form-group" hidden>
                       <label for="staff-agent-days"

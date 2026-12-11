@@ -40,6 +40,27 @@ function staffMenus() {
       ? "Gestionnaire de compte"
       : "Administration Cashpay";
 }
+function currentCountryCode() {
+  const chosen = $("staff-country").value;
+  if (chosen) return chosen.toUpperCase();
+  const c = roleOptions?.countries.find(
+    (x) =>
+      x.code.toLowerCase() === String(roleTarget?.country || "").toLowerCase() ||
+      x.name.toLowerCase() === String(roleTarget?.country || "").toLowerCase(),
+  );
+  return c?.code || "";
+}
+function fillProvinces(code, selected) {
+  const list = (roleOptions?.provinces || {})[code] || [];
+  const select = $("staff-province");
+  select.replaceChildren(
+    new Option(list.length ? "Choisir une province" : "Aucune liste pour ce pays", ""),
+    ...list.map((p) => new Option(p, p)),
+  );
+  const match = list.find((p) => p.toLowerCase() === String(selected || "").toLowerCase());
+  select.value = match || "";
+  select.required = list.length > 0 && !!$("staff-country").value;
+}
 async function setupStaffActions(user) {
   const admin = state.session.user.role === "Admin";
   $("staff-role-panel").hidden = true;
@@ -73,7 +94,7 @@ async function setupStaffActions(user) {
         c.name.toLowerCase() === String(user.country).toLowerCase(),
     );
     $("staff-country").value = country?.code || "";
-    $("staff-province").value = user.province || "";
+    fillProvinces(country?.code || "", user.province || "");
     $("staff-role").value = roleOptions.roles.some((r) => r.code === user.role)
       ? user.role
       : "Client";
@@ -92,6 +113,17 @@ $("assisted-card-open").addEventListener("click", () => {
 $("staff-role-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (roleBusy) return;
+  const invalid = [...event.currentTarget.elements].find(
+    (el) => el.willValidate && !el.closest("[hidden]") && !el.checkValidity(),
+  );
+  if (invalid) {
+    const label = document.querySelector('label[for="' + invalid.id + '"]');
+    $("staff-role-result").textContent =
+      "Champ à corriger : " + (label ? label.textContent.trim() : invalid.id) + ". " + invalid.validationMessage;
+    $("staff-role-result").scrollIntoView({ block: "center" });
+    invalid.focus();
+    return;
+  }
   roleBusy = true;
   const button = event.currentTarget.querySelector("button");
   button.disabled = true;
@@ -124,6 +156,7 @@ $("staff-role-form").addEventListener("submit", async (event) => {
   } catch (reason) {
     $("staff-role-result").textContent = reason.message;
   } finally {
+    $("staff-role-result").scrollIntoView({ block: "center" });
     roleBusy = false;
     button.disabled = false;
     $("staff-pin").value = "";
@@ -225,8 +258,10 @@ function applyRoleFields() {
   const role = $("staff-role").value;
   $("staff-country").required =
     roleOptions?.scoped_roles.includes(role) || false;
+  const hasList = (roleOptions?.provinces?.[currentCountryCode()] || []).length > 0;
   $("staff-province").required =
-    roleOptions?.provincial_roles.includes(role) || false;
+    (roleOptions?.provincial_roles.includes(role) ||
+      (roleOptions?.scoped_roles.includes(role) && hasList)) || false;
   $("staff-agent-fields").hidden = role !== "Agent";
   $("staff-partner-fields").hidden =
     role !== "PartnerB2B" || roleTarget?.role === "PartnerB2B";
@@ -235,3 +270,7 @@ function applyRoleFields() {
   $("staff-agent-days").required = role === "Agent";
 }
 $("staff-role").addEventListener("change", applyRoleFields);
+$("staff-country").addEventListener("change", () => {
+  fillProvinces(currentCountryCode(), "");
+  applyRoleFields();
+});
