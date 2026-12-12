@@ -35,6 +35,7 @@ function bannerFill(b) {
   $("banner-version-name").value = b.version_name || "";
   $("banner-version-code").value = b.version_code || "";
   $("banner-force").checked = !!b.force_update;
+  $("banner-notify").checked = b.notify !== false;
   $("banner-starts").value = bannerLocal(b.starts_at);
   $("banner-ends").value = bannerLocal(b.ends_at);
   $("banner-repeat").value = b.repeat_hours;
@@ -138,6 +139,7 @@ async function bootBanners() {
         version_name: $("banner-version-name").value,
         version_code: $("banner-version-code").value,
         force_update: $("banner-force").checked,
+        notify: $("banner-notify").checked,
         repeat_hours: Number($("banner-repeat").value) || 0,
         active: $("banner-active").checked,
         starts_at: $("banner-starts").value ? new Date($("banner-starts").value).toISOString() : "",
