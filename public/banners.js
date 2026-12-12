@@ -28,6 +28,8 @@ function bannerFill(b) {
   $("banner-priority").value = b.priority;
   $("banner-title").value = b.title || "";
   $("banner-message").value = b.message || "";
+  $("banner-title-en").value = b.title_en || "";
+  $("banner-message-en").value = b.message_en || "";
   $("banner-link").value = b.link_url || "";
   $("banner-image-url").value = b.image_url || "";
   $("banner-media-type").value = b.media_type || "image";
@@ -131,6 +133,8 @@ async function bootBanners() {
         priority: Number($("banner-priority").value) || 0,
         title: $("banner-title").value,
         message: $("banner-message").value,
+        title_en: $("banner-title-en").value,
+        message_en: $("banner-message-en").value,
         link_url: $("banner-link").value,
         image_url: $("banner-image-url").value,
         image_data,
