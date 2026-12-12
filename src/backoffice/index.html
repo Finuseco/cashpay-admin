@@ -108,6 +108,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/fee-promotions"
+              ><span class="menu-icon"><i class="mdi mdi-percent"></i></span
+              ><span class="menu-title">Promotion des frais</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/banners"
               ><span class="menu-icon"><i class="mdi mdi-image-multiple"></i></span
               ><span class="menu-title">Bannières et annonces</span></a
@@ -285,6 +291,102 @@
                   ><a href="/cards" class="btn btn-outline-primary"
                     >Demandes de cartes</a
                   >
+                </div>
+              </div>
+            </section>
+            <section id="fee-promotions-view" hidden>
+              <h1 class="page-title mb-3">
+                <i class="mdi mdi-percent" aria-hidden="true"></i>
+                Promotion des frais de transaction
+              </h1>
+              <div class="card mb-4">
+                <div class="card-body">
+                  <h4 id="promo-now" class="mb-2"></h4>
+                  <p class="text-muted mb-3">
+                    Pendant une promotion, les frais de transfert et de retrait ne dépassent jamais le taux de la promotion
+                    (1 % par défaut), dans les applications Android, iOS, web et USSD. Quand elle se termine ou qu’on la désactive,
+                    les frais reviennent automatiquement à la grille configurée.
+                  </p>
+                  <button class="btn btn-success mr-2" type="button" id="promo-quick-on">Activer la promotion maintenant (1 %)</button>
+                  <button class="btn btn-outline-danger" type="button" id="promo-quick-off">Tout désactiver</button>
+                </div>
+              </div>
+              <div class="card mb-4">
+                <div class="card-body">
+                  <h4 class="mb-3">Créer ou modifier une promotion</h4>
+                  <form id="promo-form" novalidate>
+                    <input type="hidden" id="promo-id" />
+                    <div class="row">
+                      <div class="col-md-4 form-group">
+                        <label for="promo-kind">Type</label>
+                        <select id="promo-kind" class="form-control">
+                          <option value="weekly">Chaque semaine (jours choisis, ex. samedi et dimanche)</option>
+                          <option value="range">Sur une période (de la date X à la date Y)</option>
+                          <option value="manual">Immédiate (activée / désactivée à la main)</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label for="promo-name">Nom</label>
+                        <input id="promo-name" class="form-control" maxlength="120" placeholder="Promotion week-end" />
+                      </div>
+                      <div class="col-md-4 form-group">
+                        <label for="promo-rate">Taux des frais pendant la promotion (%)</label>
+                        <input id="promo-rate" class="form-control" type="number" min="0" max="100" step="0.01" value="1" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>S’applique à</label><br />
+                      <label class="mr-3"><input type="checkbox" class="promo-applies" value="transfer" checked /> Transferts</label>
+                      <label class="mr-3"><input type="checkbox" class="promo-applies" value="withdrawal" checked /> Retraits</label>
+                      <label class="mr-3"><input type="checkbox" class="promo-applies" value="deposit" /> Dépôts</label>
+                    </div>
+                    <div id="promo-weekly" class="row">
+                      <div class="col-md-6 form-group">
+                        <label>Jours</label><br />
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="1" /> Lun</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="2" /> Mar</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="3" /> Mer</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="4" /> Jeu</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="5" /> Ven</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="6" checked /> Sam</label>
+                        <label class="mr-2"><input type="checkbox" class="promo-day" value="0" checked /> Dim</label>
+                      </div>
+                      <div class="col-md-3 form-group">
+                        <label for="promo-start-time">De (heure de Kinshasa)</label>
+                        <input id="promo-start-time" class="form-control" type="time" value="00:00" />
+                      </div>
+                      <div class="col-md-3 form-group">
+                        <label for="promo-end-time">À</label>
+                        <input id="promo-end-time" class="form-control" type="time" value="23:59" />
+                      </div>
+                    </div>
+                    <div id="promo-dates" class="row" hidden>
+                      <div class="col-md-6 form-group">
+                        <label for="promo-starts">Début</label>
+                        <input id="promo-starts" class="form-control" type="datetime-local" />
+                      </div>
+                      <div class="col-md-6 form-group">
+                        <label for="promo-ends">Fin (facultatif pour « Immédiate »)</label>
+                        <input id="promo-ends" class="form-control" type="datetime-local" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label><input id="promo-active" type="checkbox" checked /> Active</label>
+                    </div>
+                    <button class="btn btn-primary mr-2" type="submit">Enregistrer</button>
+                    <button class="btn btn-outline-secondary" type="button" id="promo-reset">Nouvelle promotion</button>
+                    <p id="promo-state" role="status" class="mt-3"></p>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table">
+                      <thead><tr><th>Nom</th><th>Règle</th><th>Taux</th><th>S’applique à</th><th>État</th><th>Actions</th></tr></thead>
+                      <tbody id="promo-rows"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </section>
@@ -2849,6 +2951,7 @@ L’équipe CashPay All</textarea>
     <script src="/assets/js/misc.js"></script>
     <script src="/service-requests.js" defer></script>
     <script src="/banners.js" defer></script>
+    <script src="/fee-promotions.js" defer></script>
     <script src="/profile.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/registration.js" defer></script>

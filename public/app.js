@@ -597,6 +597,8 @@ async function boot() {
       await bootServiceRequests();
     } else if (location.pathname === "/profile") {
       bootStaffProfile();
+    } else if (location.pathname === "/fee-promotions") {
+      await bootFeePromotions();
     } else if (location.pathname === "/banners") {
       await bootBanners();
     } else if (location.pathname === "/communications") {

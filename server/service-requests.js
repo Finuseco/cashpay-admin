@@ -161,3 +161,39 @@ export async function bannerVideoUpload(config, actor, buffer, mime, fetchImpl =
   if (!response.ok || result.success !== true) throw deny(result.error || "Téléversement refusé.", 400);
   return result;
 }
+
+/** Relais des promotions de frais (liste / création / modification / activation / suppression). */
+export async function feePromotionRequest(config, actor, body, fetchImpl = fetch) {
+  if (actor.role !== "Admin") throw deny();
+  if (!config.services?.secret) throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
+  const token = jwt.sign(
+    { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
+    config.services.secret,
+    { algorithm: "HS256", expiresIn: 60 },
+  );
+  let response;
+  try {
+    response = await fetchImpl(new URL("/api/v1/admin/fee-promotions", config.services.origin), {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "application/json",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw deny("Backend CashPay indisponible.", 503);
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw deny("Réponse CashPay invalide : déployer la route des promotions et la migration fee_promotions.", 503);
+  }
+  if (!response.ok || result.success !== true)
+    throw deny(result.error || "Opération refusée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
+  return result;
+}

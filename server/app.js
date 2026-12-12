@@ -3,7 +3,7 @@ import {
   activateEnterprise,
   createEnterpriseMailer,
 } from "./enterprise.js";
-import { serviceRequest, bannerRequest, bannerVideoUpload } from "./service-requests.js";
+import { serviceRequest, bannerRequest, bannerVideoUpload, feePromotionRequest } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
   pricingCatalog,
@@ -123,6 +123,7 @@ export function createApp({
   app.use("/api/communications", express.json({ limit: "128kb" }));
   app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
+  app.use("/api/fee-promotions", express.json({ limit: "32kb" }));
   app.use(
     "/api/communication-assets",
     express.raw({
@@ -150,6 +151,9 @@ export function createApp({
   );
   app.get("/app.js", (_req, res) =>
     res.sendFile(path.join(root, "public/app.js")),
+  );
+  app.get("/fee-promotions.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/fee-promotions.js")),
   );
   app.get("/banners.js", (_req, res) =>
     res.sendFile(path.join(root, "public/banners.js")),
@@ -377,6 +381,31 @@ export function createApp({
         assistedCards: true,
       },
     }),
+  );
+  app.get("/api/fee-promotions", requireStaff, requireAdmin, async (req, res, next) => {
+    try {
+      res.json(await feePromotionRequest(config, req.admin));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post(
+    "/api/fee-promotions",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    async (req, res, next) => {
+      try {
+        const b = req.body || {};
+        const allowed = ["id","action","name","kind","active","rate_percent","applies_to","weekdays","start_time","end_time","starts_at","ends_at"];
+        const clean = {};
+        for (const k of allowed) if (b[k] !== undefined) clean[k] = b[k];
+        res.json(await feePromotionRequest(config, req.admin, clean));
+      } catch (e) {
+        next(e);
+      }
+    },
   );
   app.get("/api/banners", requireStaff, requireAdmin, async (req, res, next) => {
     try {
@@ -1074,6 +1103,7 @@ export function createApp({
       "/communications",
       "/service-requests",
       "/banners",
+      "/fee-promotions",
       "/roles",
     ],
     async (req, res, next) => {
@@ -1093,6 +1123,7 @@ export function createApp({
               "/communications",
               "/service-requests",
               "/banners",
+              "/fee-promotions",
               "/roles",
             ].includes(req.path)
           )
