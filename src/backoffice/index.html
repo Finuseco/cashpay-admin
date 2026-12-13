@@ -108,6 +108,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/credits"
+              ><span class="menu-icon"><i class="mdi mdi-cash-plus"></i></span
+              ><span class="menu-title">Crédits et paie groupée</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/fee-promotions"
               ><span class="menu-icon"><i class="mdi mdi-percent"></i></span
               ><span class="menu-title">Promotion des frais</span></a
@@ -293,6 +299,69 @@
                   >
                 </div>
               </div>
+            </section>
+            <section id="credits-view" hidden>
+              <h1 class="page-title mb-3">
+                <i class="mdi mdi-cash-plus" aria-hidden="true"></i>
+                Crédits et paie groupée
+              </h1>
+              <ul class="nav nav-pills mb-3" id="credit-tabs">
+                <li class="nav-item"><a class="nav-link active" href="#" data-tab="single">Créditer un client</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" data-tab="bulk">Paie groupée (salaires)</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" data-tab="history">Historique</a></li>
+              </ul>
+              <div id="credit-tab-single" class="card mb-4"><div class="card-body">
+                <p class="text-muted">Choisissez un client, indiquez la devise (locale ou internationale), le montant et le motif. Chaque crédit exige votre PIN professionnel et notifie le client avec la raison.</p>
+                <div class="form-group">
+                  <label for="credit-search">Trouver un client (nom, ID wallet, téléphone, e-mail)</label>
+                  <div class="input-group"><input id="credit-search" class="form-control" maxlength="100" autocomplete="off" /><div class="input-group-append"><button id="credit-search-btn" class="btn btn-outline-primary" type="button">Rechercher</button></div></div>
+                  <div id="credit-results" class="list-group mt-2"></div>
+                  <div id="credit-selected" class="alert alert-info mt-2" hidden></div>
+                </div>
+                <div class="row">
+                  <div class="col-md-3 form-group"><label for="credit-currency">Devise</label><select id="credit-currency" class="form-control"></select></div>
+                  <div class="col-md-3 form-group"><label for="credit-amount">Montant</label><input id="credit-amount" class="form-control" inputmode="decimal" placeholder="0.00" /></div>
+                  <div class="col-md-6 form-group"><label for="credit-kind">Type de crédit</label><select id="credit-kind" class="form-control"></select></div>
+                </div>
+                <div class="form-group"><label for="credit-reason">Motif (envoyé au client)</label><textarea id="credit-reason" class="form-control" rows="2" maxlength="300" placeholder="Ex. Dépôt de 200 USD reçu à l’agence de Gombe"></textarea></div>
+                <div class="row">
+                  <div class="col-md-6 form-group"><label for="credit-reference">Référence du dépôt / reçu</label><input id="credit-reference" class="form-control" maxlength="60" /></div>
+                  <div class="col-md-6 form-group"><label for="credit-agency">Agence ou caisse</label><input id="credit-agency" class="form-control" maxlength="80" /></div>
+                </div>
+                <div class="form-group"><label>Prévenir le client aussi par</label><div id="credit-channels" class="d-flex flex-wrap" style="gap:18px"></div><small class="text-muted">Une notification dans l’application est toujours envoyée. Les canaux non configurés sont grisés.</small></div>
+                <div class="row"><div class="col-md-4 form-group"><label for="credit-pin">Votre PIN professionnel</label><input id="credit-pin" class="form-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div></div>
+                <button id="credit-submit" class="btn btn-primary" type="button">Créditer le compte</button>
+                <p id="credit-state" class="mt-3" role="status"></p>
+              </div></div>
+              <div id="credit-tab-bulk" class="card mb-4" hidden><div class="card-body">
+                <p class="text-muted">Collez la liste des travailleurs : une ligne par personne, « ID wallet ; montant » (copier-coller depuis Excel accepté). Vérifiez, puis payez tout en une seule opération.</p>
+                <div class="row">
+                  <div class="col-md-4 form-group"><label for="bulk-company">Entreprise / partenaire</label><input id="bulk-company" class="form-control" maxlength="120" /></div>
+                  <div class="col-md-2 form-group"><label for="bulk-currency">Devise</label><select id="bulk-currency" class="form-control"></select></div>
+                  <div class="col-md-3 form-group"><label for="bulk-kind">Type</label><select id="bulk-kind" class="form-control"></select></div>
+                  <div class="col-md-3 form-group"><label for="bulk-source">Source des fonds</label><select id="bulk-source" class="form-control"><option value="deposit">Dépôt reçu (crédit direct)</option><option value="partner_wallet">Débiter le portefeuille du partenaire</option></select></div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 form-group" id="bulk-partner-box" hidden><label for="bulk-partner">ID wallet du partenaire à débiter</label><input id="bulk-partner" class="form-control" maxlength="20" /></div>
+                  <div class="col-md-4 form-group"><label for="bulk-reference">Référence du dépôt / reçu</label><input id="bulk-reference" class="form-control" maxlength="60" /></div>
+                  <div class="col-md-4 form-group"><label for="bulk-agency">Agence ou caisse</label><input id="bulk-agency" class="form-control" maxlength="80" /></div>
+                </div>
+                <div class="form-group"><label for="bulk-reason">Motif (envoyé à chaque travailleur)</label><input id="bulk-reason" class="form-control" maxlength="300" placeholder="Ex. Salaire de décembre 2026" /></div>
+                <div class="form-group"><label for="bulk-lines">Travailleurs (ID wallet ; montant)</label><textarea id="bulk-lines" class="form-control" rows="8" placeholder="CI0100000002;150.00&#10;CI0100000011;200"></textarea></div>
+                <div class="form-group"><label>Prévenir aussi par</label><div id="bulk-channels" class="d-flex flex-wrap" style="gap:18px"></div></div>
+                <button id="bulk-preview" class="btn btn-outline-primary" type="button">Vérifier la liste</button>
+                <div id="bulk-preview-box" class="mt-3" hidden>
+                  <div class="table-responsive"><table class="table table-sm"><thead><tr><th>ID wallet</th><th>Nom</th><th class="text-right">Montant</th></tr></thead><tbody id="bulk-preview-rows"></tbody></table></div>
+                  <h5 id="bulk-total" class="mb-3"></h5>
+                  <div class="row"><div class="col-md-4 form-group"><label for="bulk-pin">Votre PIN professionnel</label><input id="bulk-pin" class="form-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div></div>
+                  <button id="bulk-submit" class="btn btn-primary" type="button">Payer tout le monde</button>
+                </div>
+                <p id="bulk-state" class="mt-3" role="status"></p>
+              </div></div>
+              <div id="credit-tab-history" class="card mb-4" hidden><div class="card-body">
+                <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Client</th><th>Montant</th><th>Type</th><th>Motif / entreprise</th><th>Dépôt</th><th>Admin</th><th>Réf.</th></tr></thead><tbody id="credit-history-rows"></tbody></table></div>
+                <button id="credit-history-more" class="btn btn-outline-secondary btn-sm" type="button" hidden>Plus</button>
+              </div></div>
             </section>
             <section id="fee-promotions-view" hidden>
               <h1 class="page-title mb-3">
@@ -2963,6 +3032,7 @@ L’équipe CashPay All</textarea>
     <script src="/service-requests.js" defer></script>
     <script src="/banners.js" defer></script>
     <script src="/fee-promotions.js" defer></script>
+    <script src="/credits.js" defer></script>
     <script src="/profile.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/registration.js" defer></script>

@@ -21,6 +21,7 @@ import {
 } from "./staff-roles.js";
 import { createCommunications } from "./communications.js";
 import { quoteCard, orderAssistedCard } from "./assisted-cards.js";
+import { creditConfig, creditUser, bulkCredit, creditHistory } from "./credits.js";
 import {
   adminPin,
   managedClient,
@@ -124,6 +125,7 @@ export function createApp({
   app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
   app.use("/api/fee-promotions", express.json({ limit: "32kb" }));
+  app.use("/api/credits", express.json({ limit: "96kb" }));
   app.use(
     "/api/communication-assets",
     express.raw({
@@ -151,6 +153,9 @@ export function createApp({
   );
   app.get("/app.js", (_req, res) =>
     res.sendFile(path.join(root, "public/app.js")),
+  );
+  app.get("/credits.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/credits.js")),
   );
   app.get("/fee-promotions.js", (_req, res) =>
     res.sendFile(path.join(root, "public/fee-promotions.js")),
@@ -381,6 +386,47 @@ export function createApp({
         assistedCards: true,
       },
     }),
+  );
+  app.get("/api/credits/config", requireStaff, requireAdmin, (_req, res) => {
+    res.json(creditConfig(config));
+  });
+  app.get("/api/credits/history", requireStaff, requireAdmin, async (req, res, next) => {
+    try {
+      res.json(await creditHistory(pool, pageNumber(req.query.page)));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post(
+    "/api/credits",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    verificationLimit,
+    async (req, res, next) => {
+      try {
+        res.status(201).json(await creditUser(pool, req.admin, req.body || {}, config));
+      } catch (e) {
+        next(e);
+      }
+    },
+  );
+  app.post(
+    "/api/credits/bulk",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    verificationLimit,
+    async (req, res, next) => {
+      try {
+        const b = req.body || {};
+        res.status(b.preview ? 200 : 201).json(await bulkCredit(pool, req.admin, b, config, !!b.preview));
+      } catch (e) {
+        next(e);
+      }
+    },
   );
   app.get("/api/fee-promotions", requireStaff, requireAdmin, async (req, res, next) => {
     try {
@@ -1104,6 +1150,7 @@ export function createApp({
       "/service-requests",
       "/banners",
       "/fee-promotions",
+      "/credits",
       "/roles",
     ],
     async (req, res, next) => {
@@ -1124,6 +1171,7 @@ export function createApp({
               "/service-requests",
               "/banners",
               "/fee-promotions",
+              "/credits",
               "/roles",
             ].includes(req.path)
           )

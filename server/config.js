@@ -70,6 +70,7 @@ export function loadConfig(env = process.env) {
     },
     sessionHours,
     sessionIdleMinutes,
+    creditMax: Number(env.ADMIN_CREDIT_MAX || 1000000),
     stateDir: env.ADMIN_STATE_DIR || ".runtime",
     avatarRoot: env.CASH_PAY_AVATAR_DIR || null,
     sms: {
