@@ -603,6 +603,8 @@ async function boot() {
       await bootFeePromotions();
     } else if (location.pathname === "/banners") {
       await bootBanners();
+    } else if (location.pathname === "/card-assign") {
+      bootCardAssign();
     } else if (location.pathname === "/communications") {
       await bootCommunications();
     } else if (["/fees", "/exchange-rates"].includes(location.pathname)) {

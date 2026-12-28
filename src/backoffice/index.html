@@ -120,6 +120,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/card-assign"
+              ><span class="menu-icon"><i class="mdi mdi-credit-card-plus"></i></span
+              ><span class="menu-title">Attribuer une carte</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/banners"
               ><span class="menu-icon"><i class="mdi mdi-image-multiple"></i></span
               ><span class="menu-title">Bannières et annonces</span></a
@@ -456,6 +462,43 @@
                       <tbody id="promo-rows"></tbody>
                     </table>
                   </div>
+                </div>
+              </div>
+            </section>
+            <section id="card-assign-view" hidden>
+              <h1 class="page-title mb-3">
+                <i class="mdi mdi-credit-card-plus" aria-hidden="true"></i>
+                Attribuer une carte à un utilisateur
+              </h1>
+              <div class="card mb-4">
+                <div class="card-body">
+                  <p>Les frais d’achat sont débités automatiquement du portefeuille de l’utilisateur, comme pour un achat fait par lui. Son profil doit être complet.</p>
+                  <form id="card-assign-form" novalidate>
+                    <div class="row">
+                      <div class="col-md-5 form-group">
+                        <label for="card-assign-user">Utilisateur (identifiant de portefeuille, e-mail ou téléphone)</label>
+                        <input id="card-assign-user" class="form-control" autocomplete="off" />
+                      </div>
+                      <div class="col-md-3 form-group">
+                        <label for="card-assign-brand">Marque</label>
+                        <select id="card-assign-brand" class="form-control">
+                          <option value="visa">Visa</option>
+                          <option value="mastercard">Mastercard</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2 form-group">
+                        <label for="card-assign-currency">Devise</label>
+                        <select id="card-assign-currency" class="form-control">
+                          <option value="USD">USD</option>
+                          <option value="EUR">EUR</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2 form-group d-flex align-items-end">
+                        <button id="card-assign-submit" class="btn btn-primary btn-block" type="submit">Attribuer</button>
+                      </div>
+                    </div>
+                  </form>
+                  <p id="card-assign-state" role="status"></p>
                 </div>
               </div>
             </section>
@@ -3036,6 +3079,7 @@ L’équipe CashPay All</textarea>
     <script src="/assets/js/misc.js"></script>
     <script src="/service-requests.js" defer></script>
     <script src="/banners.js" defer></script>
+    <script src="/card-assign.js" defer></script>
     <script src="/fee-promotions.js" defer></script>
     <script src="/credits.js" defer></script>
     <script src="/profile.js" defer></script>

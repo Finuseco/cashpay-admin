@@ -197,3 +197,35 @@ export async function feePromotionRequest(config, actor, body, fetchImpl = fetch
     throw deny(result.error || "Opération refusée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
   return result;
 }
+
+/** Relais : l'Admin attribue une carte à un utilisateur (frais débités du portefeuille de l'utilisateur côté CashPay). */
+export async function cardIssueRequest(config, actor, body) {
+  if (actor.role !== "Admin") throw deny();
+  if (!config.services?.secret) throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
+  const token = jwt.sign(
+    { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
+    config.services.secret,
+    { algorithm: "HS256", expiresIn: 60 },
+  );
+  let response;
+  try {
+    response = await fetch(new URL("/api/v1/admin/cards/issue", config.services.origin), {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier: String(body?.identifier || ""),
+        brand: String(body?.brand || ""),
+        currency: String(body?.currency || ""),
+      }),
+      redirect: "error",
+      signal: AbortSignal.timeout(60000),
+    });
+  } catch {
+    throw deny("Backend CashPay indisponible.", 503);
+  }
+  let result;
+  try { result = await response.json(); } catch { throw deny("Réponse CashPay invalide.", 503); }
+  if (!response.ok || result.success !== true)
+    throw deny(result.error || "Carte non attribuée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
+  return result;
+}

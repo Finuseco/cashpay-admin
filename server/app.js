@@ -3,7 +3,7 @@ import {
   activateEnterprise,
   createEnterpriseMailer,
 } from "./enterprise.js";
-import { serviceRequest, bannerRequest, bannerVideoUpload, feePromotionRequest } from "./service-requests.js";
+import { cardIssueRequest, serviceRequest, bannerRequest, bannerVideoUpload, feePromotionRequest } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
   pricingCatalog,
@@ -159,6 +159,9 @@ export function createApp({
   );
   app.get("/fee-promotions.js", (_req, res) =>
     res.sendFile(path.join(root, "public/fee-promotions.js")),
+  );
+  app.get("/card-assign.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/card-assign.js")),
   );
   app.get("/banners.js", (_req, res) =>
     res.sendFile(path.join(root, "public/banners.js")),
@@ -444,10 +447,24 @@ export function createApp({
     async (req, res, next) => {
       try {
         const b = req.body || {};
-        const allowed = ["id","action","name","kind","active","rate_percent","applies_to","weekdays","start_time","end_time","starts_at","ends_at"];
+        const allowed = ["id","action","name","kind","active","rate_percent","applies_to","weekdays","start_time","end_time","starts_at","ends_at","duration_hours"];
         const clean = {};
         for (const k of allowed) if (b[k] !== undefined) clean[k] = b[k];
         res.json(await feePromotionRequest(config, req.admin, clean));
+      } catch (e) {
+        next(e);
+      }
+    },
+  );
+  app.post(
+    "/api/cards/issue",
+    originGuard,
+    requireStaff,
+    requireAdmin,
+    csrfGuard,
+    async (req, res, next) => {
+      try {
+        res.json(await cardIssueRequest(config, req.admin, req.body || {}));
       } catch (e) {
         next(e);
       }
@@ -1149,6 +1166,7 @@ export function createApp({
       "/communications",
       "/service-requests",
       "/banners",
+      "/card-assign",
       "/fee-promotions",
       "/credits",
       "/roles",
@@ -1170,6 +1188,7 @@ export function createApp({
               "/communications",
               "/service-requests",
               "/banners",
+              "/card-assign",
               "/fee-promotions",
               "/credits",
               "/roles",
