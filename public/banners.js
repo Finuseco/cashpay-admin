@@ -145,6 +145,7 @@ async function bootBanners() {
         force_update: $("banner-force").checked,
         notify: $("banner-notify").checked,
         repeat_hours: Number($("banner-repeat").value) || 0,
+        duration_hours: Number($("banner-duration").value) || 0,
         active: $("banner-active").checked,
         starts_at: $("banner-starts").value ? new Date($("banner-starts").value).toISOString() : "",
         ends_at: $("banner-ends").value ? new Date($("banner-ends").value).toISOString() : "",

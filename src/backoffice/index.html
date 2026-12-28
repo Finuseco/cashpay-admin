@@ -561,6 +561,11 @@
                         <label for="banner-ends">Fin (facultatif)</label>
                         <input id="banner-ends" class="form-control" type="datetime-local" />
                       </div>
+                      <div class="col-md-3 form-group">
+                        <label for="banner-duration">Durée d’affichage (heures, facultatif)</label>
+                        <input id="banner-duration" class="form-control" type="number" min="0" max="8760" placeholder="Ex. 24" />
+                        <small>La bannière s’arrête seule après ce délai (si « Fin » est vide).</small>
+                      </div>
                       <div class="col-md-3 form-group" id="banner-repeat-group">
                         <label for="banner-repeat">Pop-up : montré à la connexion, puis pas avant (heures)</label>
                         <input id="banner-repeat" class="form-control" type="number" min="0" max="720" value="24" />
