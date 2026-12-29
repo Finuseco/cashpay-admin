@@ -229,3 +229,63 @@ export async function cardIssueRequest(config, actor, body) {
     throw deny(result.error || "Carte non attribuée.", response.status >= 400 && response.status !== 401 ? response.status : 400);
   return result;
 }
+
+function adminToken(config, actor) {
+  if (!config.services?.secret) throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
+  return jwt.sign(
+    { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
+    config.services.secret,
+    { algorithm: "HS256", expiresIn: 60 },
+  );
+}
+
+/** Relais « Clés et API » : GET liste (secrets masqués), PUT enregistre, DELETE retire. Réservé à l'Admin. */
+export async function settingsRequest(config, actor, method = "GET", body) {
+  if (actor.role !== "Admin") throw deny();
+  let response;
+  try {
+    response = await fetch(new URL("/api/v1/admin/settings", config.services.origin), {
+      method,
+      headers: {
+        Authorization: "Bearer " + adminToken(config, actor),
+        Accept: "application/json",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (e) {
+    if (e?.status) throw e;
+    throw deny("Backend CashPay indisponible.", 503);
+  }
+  let result;
+  try { result = await response.json(); } catch { throw deny("Réponse CashPay invalide.", 503); }
+  if (!response.ok || result.success !== true)
+    throw deny(result.error || "Opération impossible.", response.status >= 400 && response.status !== 401 ? response.status : 400);
+  return result;
+}
+
+/** Récupère les clés de messagerie (e-mail, WhatsApp, SMS) enregistrées dans l'espace admin et les applique à l'application admin. */
+export async function refreshMessagingSecrets(config, actor) {
+  const r = await fetch(new URL("/api/v1/admin/settings/export", config.services.origin), {
+    headers: { Authorization: "Bearer " + adminToken(config, actor), Accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await r.json();
+  if (!r.ok || !data.success) return false;
+  const v = data.values || {};
+  const pick = (k, fallback) => (v[k] !== undefined && v[k] !== "" ? v[k] : fallback);
+  config.smtp.host = pick("SMTP_HOST", config.smtp.host);
+  config.smtp.user = pick("SMTP_USER", config.smtp.user);
+  config.smtp.password = pick("SMTP_PASSWORD", config.smtp.password);
+  if (v.SMTP_PORT && Number.isInteger(Number(v.SMTP_PORT))) config.smtp.port = Number(v.SMTP_PORT);
+  config.sms.url = pick("DREAM_DIGITAL_API_URL", config.sms.url);
+  config.sms.id = pick("DREAM_DIGITAL_API_ID", config.sms.id);
+  config.sms.password = pick("DREAM_DIGITAL_API_PASSWORD", config.sms.password);
+  config.sms.sender = pick("DREAM_DIGITAL_SENDER_ID", config.sms.sender);
+  config.whatsapp.phoneId = pick("WHATSAPP_PHONE_NUMBER_ID", config.whatsapp.phoneId);
+  config.whatsapp.token = pick("WHATSAPP_ACCESS_TOKEN", config.whatsapp.token);
+  return true;
+}

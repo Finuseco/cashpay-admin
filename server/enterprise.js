@@ -2,7 +2,7 @@ import countries from "./countries.json" with { type: "json" };
 import registrationCountries from "./registration-countries.json" with { type: "json" };
 import { adminPin } from "./client-management.js";
 import { assertClientScope, deny } from "./staff-access.js";
-import { smtpTransport, escape } from "./mailer.js";
+import { smtpTransport, smtpKey, escape } from "./mailer.js";
 import { queueActionNotice } from "./message-outbox.js";
 const money = (value) => {
   const s = String(value);
@@ -253,10 +253,10 @@ export async function enterpriseFeeWaived(db, id) {
 }
 
 export function createEnterpriseMailer(config) {
-  let transport;
+  let transport, tkey;
   return async (user, subject, message) => {
     if (!user.email) return;
-    transport ||= smtpTransport(config);
+    if (!transport || tkey !== smtpKey(config)) { transport = smtpTransport(config); tkey = smtpKey(config); }
     await transport.sendMail({
       from: config.smtp.user,
       to: user.email,

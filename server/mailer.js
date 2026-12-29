@@ -8,6 +8,7 @@ export const escape = (value) =>
         char
       ],
   );
+export const smtpKey = (config) => [config.smtp?.host, config.smtp?.port, config.smtp?.user, config.smtp?.password].join("|");
 export function smtpTransport(config) {
   if (!config.smtp?.host || !config.smtp.user || !config.smtp.password)
     throw Error("SMTP non configuré.");
@@ -26,7 +27,7 @@ export function smtpTransport(config) {
   });
 }
 export function createOtpMailer(config) {
-  let transport;
+  let transport, tkey;
   return async function sendOtp({ email, name, code, ip }) {
     if (!config.smtp?.host || !config.smtp.user || !config.smtp.password)
       throw Object.assign(
@@ -35,7 +36,7 @@ export function createOtpMailer(config) {
         ),
         { status: 503 },
       );
-    transport ||= nodemailer.createTransport({
+    transport = (tkey === smtpKey(config) && transport) || ((tkey = smtpKey(config)), nodemailer.createTransport({
       host: config.smtp.host,
       port: config.smtp.port,
       secure: config.smtp.port === 465,
@@ -47,7 +48,7 @@ export function createOtpMailer(config) {
       socketTimeout: 20000,
       disableFileAccess: true,
       disableUrlAccess: true,
-    });
+    }));;
     const [base, body] = await Promise.all([
       readFile(
         new URL("./email-templates/_base.html", import.meta.url),

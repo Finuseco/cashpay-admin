@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { smtpTransport, escape } from "./mailer.js";
+import { smtpTransport, smtpKey, escape } from "./mailer.js";
 export async function emailEnvelope(subject, body) {
   const base = await readFile(
     new URL("./email-templates/_base.html", import.meta.url),
@@ -15,14 +15,14 @@ export async function emailEnvelope(subject, body) {
     .join(body);
 }
 export function createMessageDispatcher(config) {
-  let transport;
+  let transport, tkey;
   return async (delivery, attachments = []) => {
     let submitted = false;
     try {
       if (delivery.channel === "email") {
         if (!config.smtp?.host || !config.smtp.user || !config.smtp.password)
           return { status: "failed", code: "email_not_configured" };
-        transport ||= smtpTransport(config);
+        if (!transport || tkey !== smtpKey(config)) { transport = smtpTransport(config); tkey = smtpKey(config); }
         const html = await emailEnvelope(
           delivery.subject,
           delivery.message_html ||

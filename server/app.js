@@ -3,7 +3,7 @@ import {
   activateEnterprise,
   createEnterpriseMailer,
 } from "./enterprise.js";
-import { cardIssueRequest, serviceRequest, bannerRequest, bannerVideoUpload, feePromotionRequest } from "./service-requests.js";
+import { cardIssueRequest, settingsRequest, refreshMessagingSecrets, serviceRequest, bannerRequest, bannerVideoUpload, feePromotionRequest } from "./service-requests.js";
 import { updateStaffProfile } from "./staff-profile.js";
 import {
   pricingCatalog,
@@ -124,6 +124,7 @@ export function createApp({
   app.use("/api/communications", express.json({ limit: "128kb" }));
   app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
+  app.use("/api/settings", express.json({ limit: "64kb" }));
   app.use("/api/fee-promotions", express.json({ limit: "32kb" }));
   app.use("/api/credits", express.json({ limit: "96kb" }));
   app.use(
@@ -160,6 +161,27 @@ export function createApp({
   app.get("/fee-promotions.js", (_req, res) =>
     res.sendFile(path.join(root, "public/fee-promotions.js")),
   );
+  app.get("/api-keys.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/api-keys.js")),
+  );
+  for (const method of ["get", "put", "delete"]) {
+    app[method](
+      "/api/settings",
+      ...(method === "get" ? [] : [originGuard]),
+      requireStaff,
+      requireAdmin,
+      ...(method === "get" ? [] : [csrfGuard]),
+      async (req, res, next) => {
+        try {
+          const out = await settingsRequest(config, req.admin, method.toUpperCase(), method === "get" ? undefined : req.body || {});
+          if (method !== "get") await refreshMessagingSecrets(config, req.admin).catch(() => {});
+          res.json(out);
+        } catch (e) {
+          next(e);
+        }
+      },
+    );
+  }
   app.get("/card-assign.js", (_req, res) =>
     res.sendFile(path.join(root, "public/card-assign.js")),
   );
@@ -1167,6 +1189,7 @@ export function createApp({
       "/service-requests",
       "/banners",
       "/card-assign",
+      "/api-keys",
       "/fee-promotions",
       "/credits",
       "/roles",
@@ -1189,6 +1212,7 @@ export function createApp({
               "/service-requests",
               "/banners",
               "/card-assign",
+              "/api-keys",
               "/fee-promotions",
               "/credits",
               "/roles",

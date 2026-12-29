@@ -3,6 +3,7 @@ import { SessionStore } from "./session-store.js";
 import { loadConfig } from "./config.js";
 import { createDatabase } from "./db.js";
 import { createApp } from "./app.js";
+import { refreshMessagingSecrets } from "./service-requests.js";
 try {
   const config = loadConfig(),
     pool = createDatabase(config.database);
@@ -12,6 +13,15 @@ try {
   }).load();
   const app = createApp({ pool, config, sessions });
   app.locals.communications.startWorker();
+  // Clés de messagerie (e-mail, SMS, WhatsApp) saisies dans l'espace « Clés et API » : rechargées toutes les 60 s.
+  const syncKeys = async () => {
+    try {
+      const { rows } = await pool.query("SELECT id, id_wallet FROM users WHERE role = 'Admin' ORDER BY id LIMIT 1");
+      if (rows[0]) await refreshMessagingSecrets(config, { ...rows[0], role: "Admin" });
+    } catch {}
+  };
+  syncKeys();
+  setInterval(syncKeys, 60000).unref();
   const server = app.listen(config.port, config.host, () =>
     console.log(`Cashpay Admin écoute sur ${config.host}:${config.port}`),
   );
