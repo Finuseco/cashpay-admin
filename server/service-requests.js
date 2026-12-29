@@ -240,11 +240,11 @@ function adminToken(config, actor) {
 }
 
 /** Relais « Clés et API » : GET liste (secrets masqués), PUT enregistre, DELETE retire. Réservé à l'Admin. */
-export async function settingsRequest(config, actor, method = "GET", body) {
+export async function settingsRequest(config, actor, method = "GET", body, apiPath = "/api/v1/admin/settings") {
   if (actor.role !== "Admin") throw deny();
   let response;
   try {
-    response = await fetch(new URL("/api/v1/admin/settings", config.services.origin), {
+    response = await fetch(new URL(apiPath, config.services.origin), {
       method,
       headers: {
         Authorization: "Bearer " + adminToken(config, actor),

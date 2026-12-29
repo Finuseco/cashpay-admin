@@ -125,6 +125,7 @@ export function createApp({
   app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
   app.use("/api/settings", express.json({ limit: "64kb" }));
+  app.use("/api/staff-scopes", express.json({ limit: "16kb" }));
   app.use("/api/fee-promotions", express.json({ limit: "32kb" }));
   app.use("/api/credits", express.json({ limit: "96kb" }));
   app.use(
@@ -161,6 +162,25 @@ export function createApp({
   app.get("/fee-promotions.js", (_req, res) =>
     res.sendFile(path.join(root, "public/fee-promotions.js")),
   );
+  app.get("/country-staff.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/country-staff.js")),
+  );
+  for (const method of ["get", "put", "delete"]) {
+    app[method](
+      "/api/staff-scopes",
+      ...(method === "get" ? [] : [originGuard]),
+      requireStaff,
+      requireAdmin,
+      ...(method === "get" ? [] : [csrfGuard]),
+      async (req, res, next) => {
+        try {
+          res.json(await settingsRequest(config, req.admin, method.toUpperCase(), method === "get" ? undefined : req.body || {}, "/api/v1/admin/staff-scopes"));
+        } catch (e) {
+          next(e);
+        }
+      },
+    );
+  }
   app.get("/api-keys.js", (_req, res) =>
     res.sendFile(path.join(root, "public/api-keys.js")),
   );
@@ -1190,6 +1210,7 @@ export function createApp({
       "/banners",
       "/card-assign",
       "/api-keys",
+      "/country-staff",
       "/fee-promotions",
       "/credits",
       "/roles",
@@ -1213,6 +1234,7 @@ export function createApp({
               "/banners",
               "/card-assign",
               "/api-keys",
+              "/country-staff",
               "/fee-promotions",
               "/credits",
               "/roles",

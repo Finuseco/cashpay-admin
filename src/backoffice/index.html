@@ -120,6 +120,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/country-staff"
+              ><span class="menu-icon"><i class="mdi mdi-map-marker-account"></i></span
+              ><span class="menu-title">Responsables par pays</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/api-keys"
               ><span class="menu-icon"><i class="mdi mdi-key-variant"></i></span
               ><span class="menu-title">Clés et API</span></a
@@ -484,6 +490,20 @@
                   <p id="api-keys-state" role="status"></p>
                 </div>
               </div>
+            </section>
+            <section id="country-staff-view" hidden>
+              <h1 class="page-title mb-3"><i class="mdi mdi-map-marker-account" aria-hidden="true"></i> Responsables par pays</h1>
+              <div class="card mb-4"><div class="card-body">
+                <p>Un responsable reçoit en temps réel (interface, e-mail, SMS, WhatsApp) uniquement les demandes de son pays : abonnements TV, envois et réclamations internationaux. Il ne peut jamais créditer d’argent : seul l’administrateur général crédite. Vous, administrateur général, recevez toutes les demandes de tous les pays.</p>
+                <form id="country-staff-form" novalidate><div class="row">
+                  <div class="col-md-4 form-group"><label for="cs-user">Utilisateur (identifiant de portefeuille, e-mail ou téléphone)</label><input id="cs-user" class="form-control" autocomplete="off" /></div>
+                  <div class="col-md-3 form-group"><label for="cs-country">Pays</label><select id="cs-country" class="form-control"></select></div>
+                  <div class="col-md-4 form-group"><label>Services confiés (aucun coché = tous)</label><div id="cs-kinds"></div></div>
+                  <div class="col-md-1 form-group d-flex align-items-end"><button class="btn btn-primary" type="submit">Nommer</button></div>
+                </div></form>
+                <p id="country-staff-state" role="status"></p>
+                <div id="country-staff-list"></div>
+              </div></div>
             </section>
             <section id="card-assign-view" hidden>
               <h1 class="page-title mb-3">
@@ -3101,6 +3121,7 @@ L’équipe CashPay All</textarea>
     <script src="/banners.js" defer></script>
     <script src="/card-assign.js" defer></script>
     <script src="/api-keys.js" defer></script>
+    <script src="/country-staff.js" defer></script>
     <script src="/fee-promotions.js" defer></script>
     <script src="/credits.js" defer></script>
     <script src="/profile.js" defer></script>
