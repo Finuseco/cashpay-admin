@@ -201,8 +201,8 @@
           <div
             class="navbar-brand-wrapper d-flex d-lg-none align-items-center justify-content-center"
           >
-            <a class="navbar-brand brand-logo-mini" href="/dashboard"
-              ><img src="/assets/images/cashpay-icon.png" alt=""
+            <a class="navbar-brand brand-logo-mini cp-header-logo" href="/dashboard"
+              ><img src="/assets/images/cashpay-logo.png" alt="CashPay"
             /></a>
           </div>
           <div class="navbar-menu-wrapper flex-grow d-flex align-items-stretch">
@@ -686,8 +686,11 @@
                       <label for="service-kind">Service</label
                       ><select id="service-kind" class="form-control">
                         <option value="tv">Abonnements TV</option>
+                        <option value="intl">
+                          Envois Western Union / MoneyGram / Ria
+                        </option>
                         <option value="claims">
-                          Western Union / MoneyGram / Ria
+                          Réclamations de réception (WU / MoneyGram / Ria)
                         </option>
                         <option value="loans">Crédits (demandes de prêt)</option>
                       </select>
@@ -752,9 +755,8 @@
                   <h2 id="service-action-title" class="card-title"></h2>
                   <form id="service-action-form">
                     <div class="form-group">
-                      <label for="service-provider-reference"
-                        >Confirmation réelle du fournisseur (activation
-                        TV)</label
+                      <label id="service-reference-label" for="service-provider-reference"
+                        >Référence (facultative)</label
                       ><input
                         id="service-provider-reference"
                         class="form-control"
@@ -774,6 +776,7 @@
                         autocomplete="off"
                       />
                     </div>
+                    <p id="service-panel-error" class="text-danger" role="alert"></p>
                     <button class="btn btn-primary" type="submit">
                       <i class="mdi mdi-check" aria-hidden="true"></i> Confirmer
                       l’action</button
@@ -2172,14 +2175,17 @@ L’équipe CashPay All</textarea>
                     Trésorerie et activités financières
                   </h2>
                 </div>
-                <p class="text-muted">
-                  Soldes internes et frais bruts du registre. Les soldes
-                  clients, commissions, crypto et comptes de flotte restent
-                  séparés. Ils ne représentent pas un bénéfice net ni une
-                  liquidité bancaire ou blockchain vérifiée. Les comptes globaux
-                  GBL restent inclus dans la trésorerie, même avec un filtre
-                  pays.
+                <p class="text-muted mb-2">
+                  Soldes internes et frais bruts du registre (hors bénéfice net).
                 </p>
+                <details class="mb-3 text-muted small">
+                  <summary>Comment lire ces chiffres ?</summary>
+                  <ul class="mt-2 pl-3">
+                    <li>Les soldes clients, commissions, crypto et comptes de flotte restent séparés.</li>
+                    <li>Ils ne représentent ni un bénéfice net ni une liquidité bancaire ou blockchain vérifiée.</li>
+                    <li>Les comptes globaux GBL restent inclus, même avec un filtre pays.</li>
+                  </ul>
+                </details>
                 <div id="finance-warnings" role="status"></div>
                 <div class="card mb-4">
                   <div class="card-body">
@@ -2198,7 +2204,7 @@ L’équipe CashPay All</textarea>
                       Frais bruts des transactions terminées
                     </h3>
                     <div class="table-responsive">
-                      <table class="table">
+                      <table class="table table-sm" style="table-layout:auto;word-break:break-word">
                         <thead>
                           <tr>
                             <th>Devise</th>
@@ -3012,11 +3018,16 @@ L’équipe CashPay All</textarea>
               </div>
               <div class="card mb-4">
                 <div class="card-body">
+                  <div class="cp-cover" aria-hidden="true"></div>
                   <div
                     id="user-heading"
-                    class="d-flex align-items-center"
+                    class="d-flex align-items-end flex-wrap cp-profile-head"
                   ></div>
-                  <dl id="user-facts" class="row mt-4"></dl>
+                  <div id="user-stats" class="cp-stats"></div>
+                  <h3 class="cp-section-title">Informations personnelles</h3>
+                  <dl id="user-facts" class="row cp-facts"></dl>
+                  <h3 class="cp-section-title">Historique des modifications</h3>
+                  <ul id="user-history" class="cp-timeline"></ul>
                   <div id="user-financial-data" hidden>
                     <div
                       id="user-wallet-warning"

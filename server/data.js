@@ -204,7 +204,7 @@ export async function userProfile(pool, id, mediaOrigin, actor) {
     const {
       rows: [user],
     } = await db.query(
-      "SELECT id,full_name,id_wallet,phone,email,country,province,city,role::text AS role,status::text AS status,profile_photo,created_at FROM users WHERE id=$1",
+      "SELECT id,full_name,id_wallet,phone,email,country,province,city,address,nationality,profession,role::text AS role,status::text AS status,profile_photo,created_at FROM users WHERE id=$1",
       [id],
     );
     if (!user)
@@ -231,6 +231,27 @@ export async function userProfile(pool, id, mediaOrigin, actor) {
       "SELECT UPPER(currency) AS currency,SUM(amount)::text AS amount,COUNT(*)::text AS count FROM transactions WHERE type_code=ANY($2::text[]) AND LOWER(status::text)='completed' AND amount>0 AND CASE WHEN type_code IN ('DP_AGENT','DP_SUPER_AGENT') THEN receiver_id ELSE COALESCE(sender_id,receiver_id) END=$1 GROUP BY UPPER(currency) ORDER BY currency",
       [id, depositCodes],
     );
+    let history = [];
+    try {
+      history = (
+        await db.query(
+          "SELECT i.id,i.action_type,i.detail,i.created_at,a.full_name AS actor_name,a.id_wallet AS actor_wallet FROM super_agent_interventions i LEFT JOIN users a ON a.id=i.admin_user_id WHERE i.target_user_id=$1 ORDER BY i.id DESC LIMIT 50",
+          [id],
+        )
+      ).rows;
+    } catch {
+      history = [];
+    }
+    let stats = null;
+    try {
+      const { rows: [t] } = await db.query(
+        "SELECT COUNT(*)::text AS total,COUNT(*)FILTER(WHERE LOWER(status::text)='completed')::text AS completed,MAX(created_at) AS last_at FROM transactions WHERE sender_id=$1 OR receiver_id=$1",
+        [id],
+      );
+      stats = t;
+    } catch {
+      stats = null;
+    }
     return {
       user: {
         ...user,
@@ -239,6 +260,8 @@ export async function userProfile(pool, id, mediaOrigin, actor) {
       balances,
       walletQuality,
       deposits,
+      history,
+      stats,
     };
   });
 }

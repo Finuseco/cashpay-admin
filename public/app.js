@@ -496,36 +496,71 @@ async function loadProfile() {
       user = data.user,
       heading = $("user-heading");
     heading.replaceChildren();
-    const icon = element("i", null, "mdi mdi-account-circle icon-lg me-3");
-    heading.append(icon);
+    const avatar = element("div", null, "cp-avatar");
+    const initials = (user.full_name || user.id_wallet || "?")
+      .split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+    avatar.append(element("span", initials));
     if (user.profile_photo) {
-      const image = element("img", null, "img-lg rounded-circle me-3");
+      const image = document.createElement("img");
       image.src = user.profile_photo;
       image.alt = "Avatar du compte";
-      image.addEventListener("load", () => {
-        icon.hidden = true;
-      });
+      image.addEventListener("load", () => avatar.replaceChildren(image));
       image.addEventListener("error", () => image.remove());
-      heading.append(image);
     }
-    heading.append(element("h1", user.full_name || user.id_wallet, "h3"));
+    const identity = element("div", null, "cp-identity");
+    identity.append(element("h1", user.full_name || user.id_wallet, "h3 mb-1"));
+    const sub = [user.profession, [user.city, user.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+    if (sub) identity.append(element("p", sub, "text-muted mb-2"));
+    const badges = element("div", null, "cp-badges");
+    badges.append(
+      element("span", user.role, "badge badge-primary"),
+      element("span", user.status, /active/i.test(user.status || "") ? "badge badge-success" : "badge badge-warning"),
+      element("span", user.id_wallet, "badge badge-outline-secondary"),
+    );
+    identity.append(badges);
+    heading.append(avatar, identity);
+    const stats = $("user-stats");
+    stats.replaceChildren();
+    for (const [label, value] of [
+      ["Membre depuis", date(user.created_at)],
+      ["Opérations", data.stats?.total ?? "—"],
+      ["Terminées", data.stats?.completed ?? "—"],
+      ["Dernière activité", data.stats?.last_at ? date(data.stats.last_at) : "—"],
+    ]) {
+      const box = element("div", null, "cp-stat");
+      box.append(element("strong", String(value)), element("small", label));
+      stats.append(box);
+    }
     const facts = $("user-facts");
     facts.replaceChildren();
     for (const [label, value] of [
-      ["ID Wallet", user.id_wallet],
       ["Téléphone", user.phone],
       ["E-mail", user.email],
       ["Pays", user.country],
       ["Province", user.province],
       ["Ville", user.city],
-      ["Rôle", user.role],
-      ["État", user.status],
-      ["Création", date(user.created_at)],
+      ["Adresse", user.address],
+      ["Nationalité", user.nationality],
+      ["Profession", user.profession],
     ]) {
       facts.append(
-        element("dt", label, "col-sm-4"),
-        element("dd", value || "Non renseigné", "col-sm-8"),
+        element("dt", label, "col-sm-3"),
+        element("dd", value || "Non renseigné", "col-sm-9"),
       );
+    }
+    const timeline = $("user-history");
+    timeline.replaceChildren();
+    const labels = { TV_ACTIVATION: "Abonnement TV activé", TV_REFUND: "Abonnement TV rejeté et remboursé", INTERNATIONAL_CLAIM_APPROVE: "Réclamation internationale approuvée" };
+    if (!data.history?.length)
+      timeline.append(element("li", "Aucune modification enregistrée.", "text-muted"));
+    for (const h of data.history || []) {
+      const li = element("li");
+      li.append(
+        element("strong", labels[h.action_type] || String(h.action_type || "").replace(/_/g, " ")),
+        element("small", `${date(h.created_at)} · ${h.actor_name || "Système"}${h.actor_wallet ? " (" + h.actor_wallet + ")" : ""}`, "d-block text-muted"),
+      );
+      if (h.detail) li.append(element("span", typeof h.detail === "string" ? h.detail : JSON.stringify(h.detail)));
+      timeline.append(li);
     }
     const financial = data.financialAccess !== false;
     $("user-financial-data").hidden = !financial;

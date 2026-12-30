@@ -15,7 +15,7 @@ const serviceState = { page: 0, hasMore: false, busy: false, selection: null };
 async function bootServiceRequests() {
   document.getElementById("service-requests-view").hidden = false;
   const wanted = new URLSearchParams(location.search).get("kind");
-  if (["tv", "claims", "loans"].includes(wanted)) {
+  if (["tv", "claims", "loans", "intl"].includes(wanted)) {
     $("service-kind").value = wanted;
     syncServiceStatusOptions();
   }
@@ -35,7 +35,7 @@ async function loadServiceRequests() {
     serviceState.hasMore = data.hasMore || data.historyHasMore;
     fillRows(
       "service-rows",
-      (kind === "tv" ? data.requests : kind === "loans" ? data.loans : data.claims).map((row) => {
+      (kind === "tv" ? data.requests : kind === "loans" ? data.loans : kind === "intl" ? data.sends : data.claims).map((row) => {
         const actions = element("div");
         for (const [label, action] of kind === "loans" && row.status === "pending"
           ? [
@@ -45,6 +45,11 @@ async function loadServiceRequests() {
           : kind === "tv" && row.status === "pending"
           ? [
               ["Activer", "activate"],
+              ["Rejeter et rembourser", "reject"],
+            ]
+          : kind === "intl" && row.status === "pending"
+          ? [
+              ["Valider l’envoi", "approve"],
               ["Rejeter et rembourser", "reject"],
             ]
           : kind === "claims" &&
@@ -71,9 +76,16 @@ async function loadServiceRequests() {
             $("service-action-title").textContent =
               label + " — demande #" + row.id;
             $("service-provider-reference").value = "";
-            $("service-provider-reference").required = action === "activate";
-            $("service-provider-reference").closest(".form-group").hidden =
-              action !== "activate";
+            const refCfg = {
+              "tv:activate": ["Confirmation de l’opérateur (facultatif — laissez vide si la recharge du décodeur est faite)", false],
+              "tv:reject": ["Motif communiqué au client (facultatif) — ex. numéro de décodeur invalide", false],
+              "intl:approve": ["Numéro de suivi (MTCN / référence) remis par le service d’envoi — obligatoire", true],
+              "intl:reject": ["Motif du rejet communiqué au client — obligatoire", true],
+            }[kind + ":" + action];
+            $("service-reference-label").textContent = refCfg ? refCfg[0] : "";
+            $("service-provider-reference").required = refCfg ? refCfg[1] : false;
+            $("service-provider-reference").closest(".form-group").hidden = !refCfg;
+            $("service-panel-error").textContent = "";
             $("service-pin").value = "";
             $("service-action-panel").hidden = false;
             $("service-action-panel").scrollIntoView({
@@ -184,8 +196,11 @@ document
       serviceState.selection = null;
       serviceState.busy = false;
       await loadServiceRequests();
+      $("service-state").textContent =
+        "Action exécutée avec succès. Le client a été notifié (application, e-mail et SMS). " + $("service-state").textContent;
     } catch (e) {
       $("service-state").textContent = e.message;
+      $("service-panel-error").textContent = e.message;
     } finally {
       $("service-pin").value = "";
       serviceState.busy = false;
