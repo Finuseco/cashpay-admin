@@ -724,6 +724,13 @@ $("user-search").addEventListener("submit", (event) => {
   state.usersPage = 0;
   void loadUsers();
 });
+{
+  let searchTimer;
+  $("search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { if (!state.busy) $("user-search").requestSubmit(); }, 400);
+  });
+}
 $("users-prev").addEventListener("click", () => {
   if (state.busy) return;
   if (state.usersPage > 0) {

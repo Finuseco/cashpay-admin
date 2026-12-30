@@ -210,3 +210,12 @@ document
       button.disabled = false;
     }
   });
+
+// Recherche instantanée dans la liste affichée (nom, ID wallet, décodeur, pays, opérateur…).
+document.addEventListener("input", (e) => {
+  if (e.target?.id !== "service-search") return;
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#service-rows tr").forEach((tr) => {
+    tr.hidden = q !== "" && !tr.textContent.toLowerCase().includes(q);
+  });
+});
