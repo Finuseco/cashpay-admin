@@ -10,7 +10,7 @@ export async function serviceRequest(
   fetchImpl = fetch,
 ) {
   if (actor.role !== "Admin") throw deny();
-  if (!["tv", "claims", "loans", "intl"].includes(kind)) throw deny("Service invalide.", 400);
+  if (!["tv", "claims", "loans", "intl", "events"].includes(kind)) throw deny("Service invalide.", 400);
   if (!config.services?.secret)
     throw deny(
       "Configurer JWT_SECRET du backend CashPay Web pour le traitement des services.",
@@ -41,7 +41,9 @@ export async function serviceRequest(
           ? "loans"
           : kind === "intl"
             ? "intl-sends"
-            : "international-claims"),
+            : kind === "events"
+              ? "event-organizers"
+              : "international-claims"),
     base,
   );
   if (body === undefined) {
@@ -49,7 +51,7 @@ export async function serviceRequest(
     if (!Number.isInteger(page) || page < 0 || page > 10000)
       throw deny("Page invalide.", 400);
     target.searchParams.set("page", String(page));
-    if (kind === "tv" || kind === "loans" || kind === "intl")
+    if (kind === "tv" || kind === "loans" || kind === "intl" || kind === "events")
       target.searchParams.set("status", String(query.status || "pending"));
   }
   const token = jwt.sign(
@@ -66,7 +68,7 @@ export async function serviceRequest(
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(kind === "events" ? { id: body.id, action: body.action, reason: body.providerReference } : body),
       redirect: "error",
       signal: AbortSignal.timeout(25000),
     });
@@ -117,7 +119,7 @@ export async function bannerRequest(config, actor, body, fetchImpl = fetch) {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(kind === "events" ? { id: body.id, action: body.action, reason: body.providerReference } : body),
       redirect: "error",
       signal: AbortSignal.timeout(30000),
     });
@@ -182,7 +184,7 @@ export async function feePromotionRequest(config, actor, body, fetchImpl = fetch
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(kind === "events" ? { id: body.id, action: body.action, reason: body.providerReference } : body),
       redirect: "error",
       signal: AbortSignal.timeout(20000),
     });

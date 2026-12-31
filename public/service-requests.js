@@ -15,7 +15,7 @@ const serviceState = { page: 0, hasMore: false, busy: false, selection: null };
 async function bootServiceRequests() {
   document.getElementById("service-requests-view").hidden = false;
   const wanted = new URLSearchParams(location.search).get("kind");
-  if (["tv", "claims", "loans", "intl"].includes(wanted)) {
+  if (["tv", "claims", "loans", "intl", "events"].includes(wanted)) {
     $("service-kind").value = wanted;
     syncServiceStatusOptions();
   }
@@ -35,7 +35,7 @@ async function loadServiceRequests() {
     serviceState.hasMore = data.hasMore || data.historyHasMore;
     fillRows(
       "service-rows",
-      (kind === "tv" ? data.requests : kind === "loans" ? data.loans : kind === "intl" ? data.sends : data.claims).map((row) => {
+      (kind === "tv" ? data.requests : kind === "loans" ? data.loans : kind === "intl" ? data.sends : kind === "events" ? data.requests : data.claims).map((row) => {
         const actions = element("div");
         for (const [label, action] of kind === "loans" && row.status === "pending"
           ? [
@@ -46,6 +46,11 @@ async function loadServiceRequests() {
           ? [
               ["Activer", "activate"],
               ["Rejeter et rembourser", "reject"],
+            ]
+          : kind === "events" && row.status === "pending"
+          ? [
+              ["Activer l’organisateur", "approve"],
+              ["Refuser", "reject"],
             ]
           : kind === "intl" && row.status === "pending"
           ? [
@@ -80,6 +85,7 @@ async function loadServiceRequests() {
               "tv:activate": ["Confirmation de l’opérateur (facultatif — laissez vide si la recharge du décodeur est faite)", false],
               "tv:reject": ["Motif communiqué au client (facultatif) — ex. numéro de décodeur invalide", false],
               "intl:approve": ["Numéro de suivi (MTCN / référence) remis par le service d’envoi — obligatoire", true],
+              "events:reject": ["Motif communiqué au demandeur (facultatif)", false],
               "intl:reject": ["Motif du rejet communiqué au client — obligatoire", true],
             }[kind + ":" + action];
             $("service-reference-label").textContent = refCfg ? refCfg[0] : "";
@@ -97,12 +103,14 @@ async function loadServiceRequests() {
         }
         return [
           `#${row.id} · ${row.full_name || ""} · ${row.id_wallet || ""} · ${row.country || ""}`,
-          kind === "loans"
+          kind === "events"
+            ? `${row.organizationName || ""} · ${row.activity || ""} · ${row.phone || ""} · ${row.email || ""} · ${row.events} événement(s)`
+            : kind === "loans"
             ? `Crédit ${row.amount} ${row.currency} · ${row.duration} mois · taux ${row.interest_rate} %${row.agent_name ? " · demandé par l’agent " + row.agent_name + " (" + row.agent_wallet + ")" : ""}`
             : kind === "tv"
             ? `${row.operator_name} · ${row.service_name} · ${row.amount} ${row.currency} · Décodeur ${row.smartcard_number}`
             : `${row.provider} · ${row.expected_amount} ${row.expected_currency} → ${row.receive_in_currency}`,
-          `${row.status}${row.processing_status ? " / " + row.processing_status : ""}${row.agent_name ? " · " + row.agent_name + " · " + row.agent_wallet : ""}${row.payment_status ? " · Paiement " + row.payment_status : ""}`,
+          kind === "events" ? `${row.status} · ${(row.description || "").slice(0, 160)}` : `${row.status}${row.processing_status ? " / " + row.processing_status : ""}${row.agent_name ? " · " + row.agent_name + " · " + row.agent_wallet : ""}${row.payment_status ? " · Paiement " + row.payment_status : ""}`,
           actions,
         ];
       }),
@@ -141,6 +149,8 @@ function syncServiceStatusOptions() {
   const options =
     kind === "loans"
       ? [["pending", "En attente"], ["approved", "Approuvés"], ["rejected", "Rejetés"], ["all", "Tous"]]
+      : kind === "events"
+      ? [["pending", "En attente"], ["approved", "Activés"], ["rejected", "Refusés"]]
       : [["pending", "En attente"], ["active", "Activés"], ["cancelled", "Annulés / remboursés"], ["all", "Tous"]];
   $("service-status").replaceChildren(...options.map(([v, l]) => new Option(l, v)));
 }
