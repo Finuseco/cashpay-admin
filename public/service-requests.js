@@ -102,11 +102,13 @@ async function loadServiceRequests() {
           actions.append(button);
         }
         return [
-          `#${row.id} · ${row.full_name || ""} · ${row.id_wallet || ""} · ${row.country || ""}`,
+          `#${row.id} · ${row.full_name || ""} · ${row.id_wallet || ""} · ${row.country || row.origin_country || ""}`,
           kind === "events"
             ? `${row.organizationName || ""} · ${row.activity || ""} · ${row.phone || ""} · ${row.email || ""} · ${row.events} événement(s)`
             : kind === "loans"
             ? `Crédit ${row.amount} ${row.currency} · ${row.duration} mois · taux ${row.interest_rate} %${row.agent_name ? " · demandé par l’agent " + row.agent_name + " (" + row.agent_wallet + ")" : ""}`
+            : kind === "intl"
+            ? `${row.provider} · ${row.amount} ${row.currency} (frais ${row.fee || 0}) · ${row.origin_country || ""} → ${row.dest_country || ""} · Bénéficiaire ${row.receiver_name || ""} ${row.receiver_phone || ""}${row.tracking_number ? " · Suivi " + row.tracking_number : ""}`
             : kind === "tv"
             ? `${row.operator_name} · ${row.service_name} · ${row.amount} ${row.currency} · Décodeur ${row.smartcard_number}`
             : `${row.provider} · ${row.expected_amount} ${row.expected_currency} → ${row.receive_in_currency}`,

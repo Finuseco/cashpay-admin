@@ -17,6 +17,7 @@ export async function requireMessageSchema(db) {
   }
 }
 export function messageDestination(user, channel) {
+  if (channel === "app") return user.id ? "app:" + user.id : null;
   const raw = channel === "email" ? user.email : user.phone;
   if (channel === "email")
     return typeof raw === "string" &&

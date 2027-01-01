@@ -128,7 +128,7 @@ export function renderMessage(definition, user, stamp) {
   return { subject, text, html: null };
 }
 export function validateDefinition(body) {
-  if (!body || !["email", "sms", "whatsapp"].includes(body.channel))
+  if (!body || !["email", "sms", "whatsapp", "app"].includes(body.channel))
     throw bad("Canal invalide.");
   const format = body.format || "text";
   if (

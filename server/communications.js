@@ -453,7 +453,14 @@ export function createCommunications({
           }
           if (!result)
             try {
-              result = await dispatch(delivery, images);
+              if (delivery.channel === "app") {
+                const uid = Number(String(delivery.destination || "").replace("app:", ""));
+                await pool.query(
+                  "INSERT INTO notifications(user_id,title,description,type,link,is_read) VALUES($1,$2,$3,'general','/notifications',FALSE)",
+                  [uid, String(delivery.subject || "CashPay").slice(0, 180), String(delivery.message_text || "").slice(0, 4000)],
+                );
+                result = { status: "accepted", providerId: "app" };
+              } else result = await dispatch(delivery, images);
             } catch {
               result = { status: "unknown", code: "send_result_unknown" };
             }
