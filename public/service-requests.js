@@ -90,7 +90,10 @@ async function loadServiceRequests() {
           : kind === "claims" &&
               row.status === "pending" &&
               !row.processing_status
-            ? [["Autoriser", "approve"]]
+            ? [
+                ["Approuver", "approve"],
+                ["Rejeter", "reject"],
+              ]
             : []) {
           const button = element(
             "button",
@@ -123,6 +126,7 @@ async function loadServiceRequests() {
               "tv:activate": ["Confirmation de l’opérateur (facultatif — laissez vide si la recharge du décodeur est faite)", false],
               "tv:reject": ["Motif communiqué au client (facultatif) — ex. numéro de décodeur invalide", false],
               "intl:approve": ["Numéro de suivi (MTCN / référence) remis par le service d’envoi — obligatoire", true],
+              "claims:reject": ["Motif du rejet communiqué au client — obligatoire", true],
               "events:reject": ["Motif communiqué au demandeur (facultatif)", false],
               "intl:reject": ["Motif du rejet communiqué au client — obligatoire", true],
             }[kind + ":" + action];
