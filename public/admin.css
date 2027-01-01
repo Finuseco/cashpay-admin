@@ -78,3 +78,27 @@
 .cp-timeline li{position:relative;padding:0 0 1rem 1rem}
 .cp-timeline li::before{content:"";position:absolute;left:-1.45rem;top:.4rem;width:10px;height:10px;border-radius:50%;background:#6d28d9}
 @media(max-width:576px){.cp-identity{padding-top:0;flex-basis:100%}.cp-profile-head{margin-top:-48px}}
+
+/* ===== Composants Corona : boutons d'action, badges, menu, formulaires ===== */
+.btn.cp-action{display:inline-flex;align-items:center;gap:.35rem;border-radius:6px;font-weight:600;padding:.5rem .9rem}
+.btn.cp-action i{font-size:1.15rem;margin:0}
+.btn.btn-icon-text i.btn-icon-prepend{margin-right:.4rem;font-size:1.1rem}
+.btn-icon-text{display:inline-flex;align-items:center}
+.cp-badge{display:inline-flex;align-items:center;gap:.25rem;padding:.35rem .7rem;border-radius:999px;font-size:.78rem;font-weight:600}
+.cp-badge i{font-size:1rem}
+.form-control,select.form-control{color:#fff}
+select.form-control option{background:#191c24;color:#fff}
+label{font-weight:500;margin-bottom:.4rem}
+.card .card-title{text-transform:none;letter-spacing:0}
+h2.card-title{font-size:1.15rem}
+.table td,.table th{vertical-align:middle}
+#service-prev,#service-next{display:inline-flex;align-items:center;gap:.25rem;margin-right:.5rem}
+.sidebar .nav .nav-item .nav-link{align-items:center}
+.sidebar .nav .nav-item .nav-link .menu-icon{flex:0 0 35px;width:35px;height:35px;display:inline-flex;align-items:center;justify-content:center;margin-right:.9rem}
+.sidebar .nav .nav-item .nav-link .menu-title{white-space:normal;line-height:1.25;flex:1;min-width:0}
+.sidebar .nav .nav-item.nav-category{margin-top:.6rem}
+.sidebar .nav .nav-item.nav-category .nav-link{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;padding-top:1rem}
+#service-rows .cp-action{white-space:nowrap;justify-content:flex-start}
+#service-rows td:last-child{min-width:190px}
+#service-rows td{white-space:normal;word-break:break-word}
+#service-rows td:last-child{min-width:150px;width:150px}

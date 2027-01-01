@@ -1,3 +1,33 @@
+
+const STATUS_LABELS = {
+  pending: ["En attente", "warning", "clock-outline"],
+  active: ["Activé", "success", "check-circle"],
+  approved: ["Approuvé", "success", "check-circle"],
+  completed: ["Terminé", "success", "check-circle"],
+  cancelled: ["Annulé / remboursé", "danger", "close-circle"],
+  rejected: ["Refusé", "danger", "close-circle"],
+  failed: ["Échec", "danger", "alert-circle"],
+};
+function statusBadge(row, kind) {
+  const wrap = document.createElement("div");
+  const [label, tone, icon] = STATUS_LABELS[String(row.status || "").toLowerCase()] || [String(row.status || "—"), "info", "information"];
+  const badge = document.createElement("span");
+  badge.className = "badge badge-outline-" + tone + " cp-badge";
+  const i = document.createElement("i");
+  i.className = "mdi mdi-" + icon;
+  badge.append(i, document.createTextNode(" " + label));
+  wrap.append(badge);
+  const extra = kind === "events"
+    ? (row.description || "").slice(0, 160)
+    : [row.processing_status, row.agent_name && row.agent_name + " · " + row.agent_wallet, row.payment_status && "Paiement " + row.payment_status].filter(Boolean).join(" · ");
+  if (extra) {
+    const small = document.createElement("div");
+    small.className = "text-muted small mt-1";
+    small.textContent = extra;
+    wrap.append(small);
+  }
+  return wrap;
+}
 function serviceControls(busy) {
   for (const id of [
     "service-kind",
@@ -36,44 +66,52 @@ async function loadServiceRequests() {
     fillRows(
       "service-rows",
       (kind === "tv" ? data.requests : kind === "loans" ? data.loans : kind === "intl" ? data.sends : kind === "events" ? data.requests : data.claims).map((row) => {
-        const actions = element("div");
+        const actions = element("div", "", "d-flex flex-column align-items-stretch");
         for (const [label, action] of kind === "loans" && row.status === "pending"
           ? [
-              ["Approuver et créditer", "approve"],
+              ["Approuver", "approve"],
               ["Rejeter", "reject"],
             ]
           : kind === "tv" && row.status === "pending"
           ? [
               ["Activer", "activate"],
-              ["Rejeter et rembourser", "reject"],
+              ["Rejeter", "reject"],
             ]
           : kind === "events" && row.status === "pending"
           ? [
-              ["Activer l’organisateur", "approve"],
+              ["Activer", "approve"],
               ["Refuser", "reject"],
             ]
           : kind === "intl" && row.status === "pending"
           ? [
-              ["Valider l’envoi", "approve"],
-              ["Rejeter et rembourser", "reject"],
+              ["Valider", "approve"],
+              ["Rejeter", "reject"],
             ]
           : kind === "claims" &&
               row.status === "pending" &&
               !row.processing_status
-            ? [["Autoriser le traitement", "approve"]]
+            ? [["Autoriser", "approve"]]
             : []) {
           const button = element(
             "button",
             label,
-            "btn btn-sm btn-outline-primary mr-2 mb-2",
+            "btn btn-sm btn-icon-text mr-2 mb-2 cp-action " + (action === "reject" ? "btn-danger" : "btn-success"),
           );
           button.type = "button";
           const icon = document.createElement("i");
           icon.className =
-            "mdi mdi-" +
+            "mdi btn-icon-prepend mdi-" +
             (action === "reject"
-              ? "close-circle-outline"
-              : "check-circle-outline");
+              ? "close-circle"
+              : kind === "tv"
+              ? "television-play"
+              : kind === "intl"
+              ? "send-check"
+              : kind === "loans"
+              ? "cash-check"
+              : kind === "events"
+              ? "ticket-confirmation"
+              : "check-circle");
           icon.setAttribute("aria-hidden", "true");
           button.prepend(icon, document.createTextNode(" "));
           button.onclick = () => {
@@ -112,7 +150,7 @@ async function loadServiceRequests() {
             : kind === "tv"
             ? `${row.operator_name} · ${row.service_name} · ${row.amount} ${row.currency} · Décodeur ${row.smartcard_number}`
             : `${row.provider} · ${row.expected_amount} ${row.expected_currency} → ${row.receive_in_currency}`,
-          kind === "events" ? `${row.status} · ${(row.description || "").slice(0, 160)}` : `${row.status}${row.processing_status ? " / " + row.processing_status : ""}${row.agent_name ? " · " + row.agent_name + " · " + row.agent_wallet : ""}${row.payment_status ? " · Paiement " + row.payment_status : ""}`,
+          statusBadge(row, kind),
           actions,
         ];
       }),

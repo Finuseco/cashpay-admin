@@ -44,7 +44,7 @@ export async function adminPin(db, actor, pin) {
   if (typeof pin !== "string" || !/^\d{4,6}$/.test(pin))
     throw fail("PIN professionnel requis.", 403);
   const { rows } = await db.query(
-    "SELECT id,pin_hash,role::text AS role,country,province FROM users WHERE id=$1 AND role::text IN ('Admin','AccountManager') AND LOWER(TRIM(status::text))='active' FOR SHARE",
+    "SELECT id,pin_hash,role::text AS role,country,province FROM users WHERE id=$1 AND role::text IN ('Admin','AccountManager') AND LOWER(TRIM(status::text))='active'",
     [actor.id],
   );
   const hash = rows[0]?.pin_hash;

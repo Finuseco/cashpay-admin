@@ -119,7 +119,7 @@ export async function bannerRequest(config, actor, body, fetchImpl = fetch) {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(kind === "events" ? { id: body.id, action: body.action, reason: body.providerReference } : body),
+      body: body === undefined ? undefined : JSON.stringify(body),
       redirect: "error",
       signal: AbortSignal.timeout(30000),
     });
@@ -184,7 +184,7 @@ export async function feePromotionRequest(config, actor, body, fetchImpl = fetch
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(kind === "events" ? { id: body.id, action: body.action, reason: body.providerReference } : body),
+      body: body === undefined ? undefined : JSON.stringify(body),
       redirect: "error",
       signal: AbortSignal.timeout(20000),
     });

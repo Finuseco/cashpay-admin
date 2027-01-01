@@ -1277,7 +1277,7 @@ export function createApp({
         ? 503
         : 500);
     if (error.retryAfter) res.set("Retry-After", String(error.retryAfter));
-    console.error("[request]", error.code || "failed");
+    console.error("[request]", error.code || "failed", error.message);
     res.status(status).json({
       error: ["EACCES", "ENOSPC", "EROFS"].includes(error.code)
         ? "Stockage privé indisponible : vérifier les droits et l’espace disque du dossier ADMIN_STATE_DIR."
@@ -1287,7 +1287,7 @@ export function createApp({
             ? error.type === "entity.parse.failed"
               ? "Requête JSON invalide."
               : error.message
-            : "Données indisponibles. Vérifiez la connexion PostgreSQL, les droits de lecture et le schéma partagé. Aucun montant de remplacement n’est affiché.",
+            : "Service momentanément indisponible. Réessayez dans un instant ; si le problème continue, contactez le support technique.",
     });
   });
   return app;
