@@ -144,6 +144,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/tv-programs"
+              ><span class="menu-icon"><i class="mdi mdi-television-play"></i></span
+              ><span class="menu-title">CashPay TV : programmes</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/service-requests?kind=loans"
               ><span class="menu-icon"><i class="mdi mdi-cash-multiple"></i></span
               ><span class="menu-title">Crédits (LoanMe)</span></a
@@ -541,6 +547,41 @@
                   <p id="card-assign-state" role="status"></p>
                 </div>
               </div>
+            </section>
+            <section id="tvprog-view" hidden>
+              <h1 class="page-title mb-3"><i class="mdi mdi-television-play" aria-hidden="true"></i> CashPay TV : programmes et annonces</h1>
+              <div class="card mb-4"><div class="card-body">
+                <form id="tvprog-form" novalidate>
+                  <input type="hidden" id="tvprog-id" />
+                  <div class="row">
+                    <div class="col-md-4 form-group"><label for="tvprog-provider">Opérateur</label>
+                      <select id="tvprog-provider" class="form-control"><option value="CPLUS">Canal+</option><option value="BLUS">Bleu Sat</option></select></div>
+                    <div class="col-md-4 form-group"><label for="tvprog-category">Catégorie</label>
+                      <select id="tvprog-category" class="form-control"><option>Film</option><option>Série</option><option>Sport</option><option>Jeunesse</option><option>Documentaire</option><option>Divertissement</option><option>Actualités</option></select></div>
+                    <div class="col-md-4 form-group"><label for="tvprog-channel">Chaîne</label><input id="tvprog-channel" class="form-control" maxlength="120" placeholder="Canal+ Sport" /></div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 form-group"><label for="tvprog-title">Titre du programme</label><input id="tvprog-title" class="form-control" maxlength="200" required /></div>
+                    <div class="col-md-6 form-group"><label for="tvprog-subtitle">Sous-titre (facultatif)</label><input id="tvprog-subtitle" class="form-control" maxlength="200" /></div>
+                  </div>
+                  <div class="form-group"><label for="tvprog-description">Description</label><textarea id="tvprog-description" class="form-control" rows="3" maxlength="4000"></textarea></div>
+                  <div class="row">
+                    <div class="col-md-6 form-group"><label for="tvprog-start">Début</label><input id="tvprog-start" class="form-control" type="datetime-local" /></div>
+                    <div class="col-md-6 form-group"><label for="tvprog-end">Fin (facultatif)</label><input id="tvprog-end" class="form-control" type="datetime-local" /></div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 form-group"><label for="tvprog-image">Affiche (image)</label><input id="tvprog-image" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+                    <div class="col-md-6 form-group"><label for="tvprog-link">Lien d’abonnement (facultatif)</label><input id="tvprog-link" class="form-control" type="url" placeholder="https://…" /></div>
+                  </div>
+                  <div class="form-check mb-3"><label class="form-check-label"><input id="tvprog-featured" class="form-check-input" type="checkbox" /> Mettre à la une <i class="input-helper"></i></label></div>
+                  <button id="tvprog-save" class="btn btn-primary" type="submit">Publier le programme</button>
+                  <button id="tvprog-reset" class="btn btn-outline-light ml-2" type="button">Annuler</button>
+                  <p id="tvprog-state" class="mt-3 mb-0 text-muted"></p>
+                </form>
+              </div></div>
+              <div class="card"><div class="card-body"><h2 class="card-title">Programmes publiés</h2>
+                <div class="table-responsive"><table class="table"><thead><tr><th>Programme</th><th>Opérateur</th><th>Horaire</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tvprog-rows"></tbody></table></div>
+              </div></div>
             </section>
             <section id="banners-view" hidden>
               <h1 class="page-title mb-3">
@@ -3134,6 +3175,7 @@ L’équipe CashPay All</textarea>
     <script src="/service-requests.js" defer></script>
     <script src="/button-icons.js" defer></script>
     <script src="/banners.js" defer></script>
+    <script src="/tv-programs.js" defer></script>
     <script src="/card-assign.js" defer></script>
     <script src="/api-keys.js" defer></script>
     <script src="/country-staff.js" defer></script>

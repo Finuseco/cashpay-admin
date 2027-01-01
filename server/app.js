@@ -124,6 +124,7 @@ export function createApp({
   app.use("/api/communications", express.json({ limit: "128kb" }));
   app.use("/api/banners/video", express.raw({ type: ["video/mp4", "video/webm"], limit: "31mb" }));
   app.use("/api/banners", express.json({ limit: "6mb" }));
+  app.use("/api/tv-programs", express.json({ limit: "6mb" }));
   app.use("/api/settings", express.json({ limit: "64kb" }));
   app.use("/api/staff-scopes", express.json({ limit: "16kb" }));
   app.use("/api/fee-promotions", express.json({ limit: "32kb" }));
@@ -515,6 +516,21 @@ export function createApp({
       }
     },
   );
+  app.get("/api/tv-programs", requireStaff, requireAdmin, async (req, res, next) => {
+    try {
+      res.json(await bannerRequest(config, req.admin, undefined, fetch, "tv-programs"));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post("/api/tv-programs", originGuard, requireStaff, requireAdmin, csrfGuard, async (req, res, next) => {
+    try {
+      res.json(await bannerRequest(config, req.admin, req.body || {}, fetch, "tv-programs"));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.get("/tv-programs.js", (_req, res) => res.sendFile(path.join(root, "public/tv-programs.js")));
   app.get("/api/banners", requireStaff, requireAdmin, async (req, res, next) => {
     try {
       res.json(await bannerRequest(config, req.admin));
@@ -1211,6 +1227,7 @@ export function createApp({
       "/communications",
       "/service-requests",
       "/banners",
+      "/tv-programs",
       "/card-assign",
       "/api-keys",
       "/country-staff",
@@ -1235,6 +1252,8 @@ export function createApp({
               "/communications",
               "/service-requests",
               "/banners",
+              "/tv-programs",
+      "/tv-programs",
               "/card-assign",
               "/api-keys",
               "/country-staff",

@@ -100,11 +100,11 @@ export async function serviceRequest(
 }
 
 /** Relais des bannières mobiles (liste / création / modification / activation / suppression). */
-export async function bannerRequest(config, actor, body, fetchImpl = fetch) {
+export async function bannerRequest(config, actor, body, fetchImpl = fetch, apiPath = "banners") {
   if (actor.role !== "Admin") throw deny();
   if (!config.services?.secret)
     throw deny("Configurer JWT_SECRET du backend CashPay Web.", 503);
-  const target = new URL("/api/v1/admin/banners", config.services.origin);
+  const target = new URL("/api/v1/admin/" + apiPath, config.services.origin);
   const token = jwt.sign(
     { id: Number(actor.id), id_wallet: actor.id_wallet, role: "Admin" },
     config.services.secret,
