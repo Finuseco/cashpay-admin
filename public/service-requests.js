@@ -16,7 +16,7 @@ async function bootServiceRequests() {
   document.getElementById("service-requests-view").hidden = false;
   const wanted = new URLSearchParams(location.search).get("kind");
   if (["tv", "claims", "loans", "intl", "events"].includes(wanted)) {
-    $("service-kind").value = wanted;
+    document.getElementById("service-kind").value = wanted;
     syncServiceStatusOptions();
   }
   await loadServiceRequests();
@@ -25,12 +25,12 @@ async function loadServiceRequests() {
   if (serviceState.busy) return;
   serviceState.busy = true;
   serviceControls(true);
-  const kind = $("service-kind").value;
-  $("service-state").textContent = "Chargement…";
-  $("service-status").disabled = kind === "claims";
+  const kind = document.getElementById("service-kind").value;
+  document.getElementById("service-state").textContent = "Chargement…";
+  document.getElementById("service-status").disabled = kind === "claims";
   try {
     const data = await api(
-      `/api/service-requests/${kind}?page=${serviceState.page}&status=${encodeURIComponent($("service-status").value)}`,
+      `/api/service-requests/${kind}?page=${serviceState.page}&status=${encodeURIComponent(document.getElementById("service-status").value)}`,
     );
     serviceState.hasMore = data.hasMore || data.historyHasMore;
     fillRows(
@@ -78,9 +78,9 @@ async function loadServiceRequests() {
           button.prepend(icon, document.createTextNode(" "));
           button.onclick = () => {
             serviceState.selection = { id: row.id, kind, action };
-            $("service-action-title").textContent =
+            document.getElementById("service-action-title").textContent =
               label + " — demande #" + row.id;
-            $("service-provider-reference").value = "";
+            document.getElementById("service-provider-reference").value = "";
             const refCfg = {
               "tv:activate": ["Confirmation de l’opérateur (facultatif — laissez vide si la recharge du décodeur est faite)", false],
               "tv:reject": ["Motif communiqué au client (facultatif) — ex. numéro de décodeur invalide", false],
@@ -88,13 +88,13 @@ async function loadServiceRequests() {
               "events:reject": ["Motif communiqué au demandeur (facultatif)", false],
               "intl:reject": ["Motif du rejet communiqué au client — obligatoire", true],
             }[kind + ":" + action];
-            $("service-reference-label").textContent = refCfg ? refCfg[0] : "";
-            $("service-provider-reference").required = refCfg ? refCfg[1] : false;
-            $("service-provider-reference").closest(".form-group").hidden = !refCfg;
-            $("service-panel-error").textContent = "";
-            $("service-pin").value = "";
-            $("service-action-panel").hidden = false;
-            $("service-action-panel").scrollIntoView({
+            document.getElementById("service-reference-label").textContent = refCfg ? refCfg[0] : "";
+            document.getElementById("service-provider-reference").required = refCfg ? refCfg[1] : false;
+            document.getElementById("service-provider-reference").closest(".form-group").hidden = !refCfg;
+            document.getElementById("service-panel-error").textContent = "";
+            document.getElementById("service-pin").value = "";
+            document.getElementById("service-action-panel").hidden = false;
+            document.getElementById("service-action-panel").scrollIntoView({
               block: "nearest",
               behavior: "smooth",
             });
@@ -116,7 +116,7 @@ async function loadServiceRequests() {
       }),
       4,
     );
-    $("service-history-panel").hidden = false;
+    document.getElementById("service-history-panel").hidden = false;
     if (data.history)
       fillRows(
         "service-history-rows",
@@ -130,36 +130,36 @@ async function loadServiceRequests() {
         ]),
         4,
       );
-    $("service-state").textContent =
+    document.getElementById("service-state").textContent =
       "Données actualisées à " + new Date().toLocaleTimeString("fr-FR") + ".";
   } catch (e) {
-    $("service-state").textContent = e.message;
+    document.getElementById("service-state").textContent = e.message;
     serviceState.hasMore = false;
     fillRows("service-rows", [], 4);
     fillRows("service-history-rows", [], 4);
   } finally {
     serviceState.busy = false;
     serviceControls(false);
-    $("service-prev").disabled = serviceState.page === 0;
-    $("service-next").disabled = !serviceState.hasMore;
+    document.getElementById("service-prev").disabled = serviceState.page === 0;
+    document.getElementById("service-next").disabled = !serviceState.hasMore;
   }
 }
 function syncServiceStatusOptions() {
-  const kind = $("service-kind").value;
+  const kind = document.getElementById("service-kind").value;
   const options =
     kind === "loans"
       ? [["pending", "En attente"], ["approved", "Approuvés"], ["rejected", "Rejetés"], ["all", "Tous"]]
       : kind === "events"
       ? [["pending", "En attente"], ["approved", "Activés"], ["rejected", "Refusés"]]
       : [["pending", "En attente"], ["active", "Activés"], ["cancelled", "Annulés / remboursés"], ["all", "Tous"]];
-  $("service-status").replaceChildren(...options.map(([v, l]) => new Option(l, v)));
+  document.getElementById("service-status").replaceChildren(...options.map(([v, l]) => new Option(l, v)));
 }
-$("service-kind").addEventListener("change", syncServiceStatusOptions);
+document.getElementById("service-kind").addEventListener("change", syncServiceStatusOptions);
 for (const id of ["service-kind", "service-status"])
   document.getElementById(id).addEventListener("change", () => {
     serviceState.page = 0;
     serviceState.selection = null;
-    $("service-action-panel").hidden = true;
+    document.getElementById("service-action-panel").hidden = true;
     void loadServiceRequests();
   });
 document.getElementById("service-refresh").onclick = () =>
@@ -176,8 +176,8 @@ document.getElementById("service-next").onclick = () => {
 };
 document.getElementById("service-action-cancel").onclick = () => {
   serviceState.selection = null;
-  $("service-action-panel").hidden = true;
-  $("service-pin").value = "";
+  document.getElementById("service-action-panel").hidden = true;
+  document.getElementById("service-pin").value = "";
 };
 document
   .getElementById("service-action-form")
@@ -198,25 +198,25 @@ document
         },
         body: JSON.stringify({
           ...selected,
-          pin: $("service-pin").value,
-          providerReference: $("service-provider-reference").value,
+          pin: document.getElementById("service-pin").value,
+          providerReference: document.getElementById("service-provider-reference").value,
         }),
       });
-      $("service-action-panel").hidden = true;
+      document.getElementById("service-action-panel").hidden = true;
       serviceState.selection = null;
       serviceState.busy = false;
       await loadServiceRequests();
-      $("service-state").textContent =
-        "Action exécutée avec succès. Le client a été notifié (application, e-mail et SMS). " + $("service-state").textContent;
+      document.getElementById("service-state").textContent =
+        "Action exécutée avec succès. Le client a été notifié (application, e-mail et SMS). " + document.getElementById("service-state").textContent;
     } catch (e) {
-      $("service-state").textContent = e.message;
-      $("service-panel-error").textContent = e.message;
+      document.getElementById("service-state").textContent = e.message;
+      document.getElementById("service-panel-error").textContent = e.message;
     } finally {
-      $("service-pin").value = "";
+      document.getElementById("service-pin").value = "";
       serviceState.busy = false;
       serviceControls(false);
-      $("service-prev").disabled = serviceState.page === 0;
-      $("service-next").disabled = !serviceState.hasMore;
+      document.getElementById("service-prev").disabled = serviceState.page === 0;
+      document.getElementById("service-next").disabled = !serviceState.hasMore;
       button.disabled = false;
     }
   });
