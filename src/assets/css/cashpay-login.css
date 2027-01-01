@@ -146,3 +146,32 @@
     animation: none;
   }
 }
+
+/* ===== Mise en page en deux volets ===== */
+.cashpay-login .login-shell{display:flex;width:100%;max-width:980px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.cashpay-login .login-aside{flex:1 1 52%;flex-direction:column;justify-content:center;padding:3rem;color:#fff;background:linear-gradient(150deg,rgba(17,24,60,.94),rgba(88,28,135,.92))}
+.cashpay-login .login-aside-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,255,255,.14);font-size:.78rem;margin-bottom:1.4rem}
+.cashpay-login .login-aside h2{font-size:1.7rem;line-height:1.25;font-weight:700;margin-bottom:.8rem;color:#fff}
+.cashpay-login .login-aside p{color:#d5d9ee;margin-bottom:1.8rem}
+.cashpay-login .login-features{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.cashpay-login .login-features li{display:flex;align-items:center;gap:.9rem}
+.cashpay-login .login-features .ic{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem}
+.cashpay-login .ic-blue{background:rgba(0,144,231,.25);color:#5bc0ff}
+.cashpay-login .ic-green{background:rgba(0,210,91,.22);color:#4be38c}
+.cashpay-login .ic-purple{background:rgba(176,109,245,.28);color:#d2a5ff}
+.cashpay-login .ic-orange{background:rgba(255,171,0,.24);color:#ffc94d}
+.cashpay-login .login-features strong{display:block;font-size:.92rem}
+.cashpay-login .login-features small{color:#c3c8e2}
+.cashpay-login .login-shell .login-card{flex:0 0 430px;max-width:430px;width:100%;border-radius:0;margin:0}
+.cashpay-login .login-card .card-body{padding:2.4rem 2.2rem !important}
+.cashpay-login .nav-pills{display:flex;justify-content:space-between;position:relative;margin-bottom:1.4rem !important}
+.cashpay-login .nav-pills::before{content:"";position:absolute;top:19px;left:16%;right:16%;height:2px;background:rgba(255,255,255,.12)}
+.cashpay-login .nav-pills .nav-item{position:relative;flex:1;text-align:center}
+.cashpay-login .nav-pills .nav-link{background:none !important;color:#8e94aa;padding:0;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.cashpay-login .nav-pills .nav-link i{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#2a3038;font-size:1.2rem;margin:0;position:relative;z-index:1}
+.cashpay-login .nav-pills .nav-link.active{color:#fff}
+.cashpay-login .nav-pills .nav-link.active i{background:#0090e7;color:#fff;box-shadow:0 0 0 4px rgba(0,144,231,.25)}
+.cashpay-login .form-control.p_input{height:48px;font-size:1rem;color:#fff}
+.cashpay-login .btn.btn-primary.enter-btn{height:48px;font-weight:600;border-radius:8px}
+.cashpay-login .btn-block{display:flex;align-items:center;justify-content:center;gap:.4rem}
+@media(max-width:991.98px){.cashpay-login .login-shell{max-width:430px;border-radius:14px}.cashpay-login .login-shell .login-card{flex-basis:100%}}

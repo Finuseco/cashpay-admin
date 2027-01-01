@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/assets/vendors/css/vendor.bundle.base.css" />
     <link rel="stylesheet" href="/assets/css/style.css" />
     <link rel="icon" href="/assets/images/cashpay-icon.png" />
-    <link rel="stylesheet" href="/assets/css/cashpay-login.css?v=compact-20261107" />
+    <link rel="stylesheet" href="/assets/css/cashpay-login.css?v=split-20270101" />
   </head>
   <body class="cashpay-login">
     <div class="container-scroller">
@@ -20,7 +20,19 @@
           <div
             class="content-wrapper full-page-wrapper d-flex align-items-center auth login-bg"
           >
-            <div class="card col-lg-4 mx-auto login-card">
+            <div class="login-shell">
+            <aside class="login-aside d-none d-lg-flex">
+              <span class="login-aside-badge"><i class="mdi mdi-shield-check" aria-hidden="true"></i> Espace sécurisé</span>
+              <h2>Pilotez CashPay All en toute sécurité</h2>
+              <p>Un seul espace pour suivre les opérations, traiter les demandes et accompagner les clients.</p>
+              <ul class="login-features">
+                <li><span class="ic ic-blue"><i class="mdi mdi-speedometer"></i></span><div><strong>Tableau de bord en direct</strong><small>Transactions, trésorerie et frais.</small></div></li>
+                <li><span class="ic ic-green"><i class="mdi mdi-clipboard-check"></i></span><div><strong>Demandes et validations</strong><small>TV, crédits, envois internationaux, billetterie.</small></div></li>
+                <li><span class="ic ic-purple"><i class="mdi mdi-bullhorn"></i></span><div><strong>Communiqués</strong><small>E-mail, SMS, WhatsApp et notifications.</small></div></li>
+                <li><span class="ic ic-orange"><i class="mdi mdi-lock-check"></i></span><div><strong>Double vérification</strong><small>Code e-mail puis PIN personnel.</small></div></li>
+              </ul>
+            </aside>
+            <div class="card login-card">
               <div class="card-body px-4 px-md-5 py-5">
                 <a class="login-brand" href="/login" aria-label="CashPay Admin"
                   ><img
@@ -195,6 +207,7 @@
                 </p>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </div>
