@@ -208,6 +208,9 @@ export function createApp({
   app.get("/banners.js", (_req, res) =>
     res.sendFile(path.join(root, "public/banners.js")),
   );
+  app.get("/button-icons.js", (_req, res) =>
+    res.sendFile(path.join(root, "public/button-icons.js")),
+  );
   app.get("/service-requests.js", (_req, res) =>
     res.sendFile(path.join(root, "public/service-requests.js")),
   );

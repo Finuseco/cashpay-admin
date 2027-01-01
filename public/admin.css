@@ -102,3 +102,8 @@ h2.card-title{font-size:1.15rem}
 #service-rows td:last-child{min-width:190px}
 #service-rows td{white-space:normal;word-break:break-word}
 #service-rows td:last-child{min-width:150px;width:150px}
+.btn.cp-iconbtn{display:inline-flex;align-items:center;gap:.3rem}
+.btn.cp-iconbtn i.mdi{font-size:1.1rem;line-height:1}
+.btn-outline-primary,.btn-outline-light,.btn-outline-secondary{border-width:1px;font-weight:500}
+select.form-control{min-width:0;text-overflow:ellipsis}
+#comm-channel,#comm-country,#comm-role{min-width:150px}
