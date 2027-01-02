@@ -1,5 +1,5 @@
 /* Page admin « MonPays : validations » : entreprises, chauffeurs de taxi et points CashPay. */
-const mpvState = { data: { companies: [], drivers: [], points: [] }, tab: "companies" };
+const mpvState = { data: { companies: [], drivers: [], points: [], hotspots: [] }, tab: "companies" };
 const mpvEl = (id) => document.getElementById(id);
 const MPV_STATUS = { pending: ["À traiter", "warning", "clock-outline"], verified: ["Validée", "success", "check-circle"], approved: ["Validé", "success", "check-circle"], active: ["Actif", "success", "check-circle"], inactive: ["Inactif", "secondary", "minus-circle"], rejected: ["Refusée", "danger", "close-circle"], suspended: ["Suspendue", "danger", "block-helper"] };
 function mpvBadge(status) {
@@ -52,7 +52,7 @@ function mpvRows(list, cols, empty, actions) {
 }
 function mpvRender() {
   const head = mpvEl("mpv-head");
-  const { companies, drivers, points } = mpvState.data;
+  const { companies, drivers, points, hotspots } = mpvState.data;
   document.querySelectorAll("[data-mpv-tab]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.mpvTab === mpvState.tab));
   document.querySelectorAll("[data-mpv-tab]").forEach((b) => b.classList.toggle("btn-outline-primary", b.dataset.mpvTab !== mpvState.tab));
   const line = (tr, text, sub) => { const td = document.createElement("td"); td.textContent = text || ""; if (sub) { const s = document.createElement("div"); s.className = "text-muted small"; s.textContent = sub; td.append(s); } tr.append(td); };
@@ -78,6 +78,17 @@ function mpvRender() {
       tr.append(mpvActions("driver", d.user_id, d.status));
       return tr;
     });
+  } else if (mpvState.tab === "wifi") {
+    head.innerHTML = "<tr><th>Réseau Wi-Fi</th><th>Adresse</th><th>Propriétaire</th><th>Statut</th><th>Actions</th></tr>";
+    mpvRows(hotspots, 5, "Aucun réseau Wi-Fi.", (h) => {
+      const tr = document.createElement("tr");
+      line(tr, h.name, "Wi-Fi : " + (h.ssid || "—"));
+      line(tr, [h.address, h.commune, h.province].filter(Boolean).join(", ") || "Non renseignée", h.router_last_seen && Date.now() - new Date(h.router_last_seen).getTime() < 180000 ? "Routeur connecté" : "Routeur non connecté");
+      line(tr, h.owner_name || "", h.owner_phone || "");
+      const st = document.createElement("td"); st.append(mpvBadge(h.status === "active" ? "approved" : h.status)); tr.append(st);
+      tr.append(mpvActions("hotspot", h.id, h.status === "active" ? "approved" : h.status));
+      return tr;
+    });
   } else {
     head.innerHTML = "<tr><th>Point</th><th>Adresse</th><th>Position</th><th>Statut</th></tr>";
     mpvRows(points, 4, "Aucun point enregistré.", (p) => {
@@ -94,7 +105,7 @@ function mpvRender() {
 }
 async function mpvLoad() {
   const data = await api("/api/monpays-review");
-  mpvState.data = { companies: data.companies || [], drivers: data.drivers || [], points: data.points || [] };
+  mpvState.data = { companies: data.companies || [], drivers: data.drivers || [], points: data.points || [], hotspots: data.hotspots || [] };
   mpvRender();
 }
 function mpvCollect(prefix, keys) { const o = {}; keys.forEach((k) => { o[k] = mpvEl(prefix + k).value.trim(); }); return o; }
