@@ -94,11 +94,11 @@ async function bootTvPrograms() {
   tvEl("tvprog-form").onsubmit = async (event) => {
     event.preventDefault();
     if (tvState.busy) return;
-    const state = tvEl("tvprog-state");
+    const stEl = tvEl("tvprog-state");
     const title = tvEl("tvprog-title").value.trim();
-    if (title.length < 2) { state.textContent = "Le titre est requis."; return; }
+    if (title.length < 2) { stEl.textContent = "Le titre est requis."; return; }
     tvState.busy = true;
-    state.textContent = "Publication en cours…";
+    stEl.textContent = "Publication en cours…";
     try {
       const file = tvEl("tvprog-image").files[0];
       if (file && file.size > 4 * 1024 * 1024) throw new Error("L’image dépasse 4 Mo.");
@@ -115,9 +115,9 @@ async function bootTvPrograms() {
         }),
       });
       tvReset();
-      state.textContent = "Programme enregistré.";
+      stEl.textContent = "Programme enregistré.";
       await tvLoad();
-    } catch (e) { state.textContent = e.message; }
+    } catch (e) { stEl.textContent = e.message; }
     tvState.busy = false;
   };
   await tvLoad();

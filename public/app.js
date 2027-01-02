@@ -636,6 +636,8 @@ async function boot() {
       await bootCredits();
     } else if (location.pathname === "/fee-promotions") {
       await bootFeePromotions();
+    } else if (location.pathname === "/monpays-review") {
+      await bootMonpaysReview();
     } else if (location.pathname === "/tv-programs") {
       await bootTvPrograms();
     } else if (location.pathname === "/banners") {

@@ -144,6 +144,12 @@
             >
           </li>
           <li class="nav-item menu-items">
+            <a class="nav-link" href="/monpays-review"
+              ><span class="menu-icon"><i class="mdi mdi-map-marker-check"></i></span
+              ><span class="menu-title">MonPays : validations</span></a
+            >
+          </li>
+          <li class="nav-item menu-items">
             <a class="nav-link" href="/tv-programs"
               ><span class="menu-icon"><i class="mdi mdi-television-play"></i></span
               ><span class="menu-title">CashPay TV : programmes</span></a
@@ -547,6 +553,30 @@
                   <p id="card-assign-state" role="status"></p>
                 </div>
               </div>
+            </section>
+            <section id="mpv-view" hidden>
+              <h1 class="page-title mb-3"><i class="mdi mdi-map-marker-check" aria-hidden="true"></i> MonPays : validations</h1>
+              <p class="text-muted">Tout le monde peut soumettre sa demande. Une entreprise, un chauffeur de taxi ou un point CashPay n’est visible des utilisateurs qu’après votre validation.</p>
+              <div class="mb-3">
+                <button type="button" class="btn btn-primary btn-icon-text mr-1" data-mpv-tab="companies"><i class="mdi mdi-store btn-icon-prepend"></i>Entreprises</button>
+                <button type="button" class="btn btn-outline-primary btn-icon-text mr-1" data-mpv-tab="drivers"><i class="mdi mdi-car btn-icon-prepend"></i>Chauffeurs taxi</button>
+                <button type="button" class="btn btn-outline-primary btn-icon-text mr-1" data-mpv-tab="points"><i class="mdi mdi-map-marker btn-icon-prepend"></i>Points CashPay</button>
+                <button type="button" id="mpv-refresh" class="btn btn-outline-secondary btn-icon-text"><i class="mdi mdi-refresh btn-icon-prepend"></i>Actualiser</button>
+              </div>
+              <p id="mpv-state" class="text-warning" role="status"></p>
+              <form id="mpv-form-driver" class="card mb-3" hidden novalidate><div class="card-body">
+                <h4 class="card-title">Ajouter un chauffeur (validé tout de suite)</h4>
+                <div class="row"><div class="col-md-3 form-group"><label for="mpv-d-country">Pays (code ou nom)</label><input id="mpv-d-country" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-phone">Téléphone du compte CashPay</label><input id="mpv-d-phone" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-fullName">Nom complet</label><input id="mpv-d-fullName" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-vehicleModel">Véhicule</label><input id="mpv-d-vehicleModel" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-vehicleColor">Couleur</label><input id="mpv-d-vehicleColor" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-plate">Plaque</label><input id="mpv-d-plate" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-licenseNumber">N° du permis</label><input id="mpv-d-licenseNumber" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-d-idNumber">N° de la pièce d’identité</label><input id="mpv-d-idNumber" class="form-control" /></div></div>
+                <button class="btn btn-success btn-icon-text" type="submit"><i class="mdi mdi-account-plus btn-icon-prepend"></i>Ajouter et valider</button>
+              </div></form>
+              <form id="mpv-form-point" class="card mb-3" hidden novalidate><div class="card-body">
+                <h4 class="card-title">Enregistrer un point CashPay</h4>
+                <div class="row"><div class="col-md-3 form-group"><label for="mpv-p-kind">Type</label><select id="mpv-p-kind" class="form-control"><option value="agency">Agence</option><option value="shop">Shop</option><option value="agent">Agent de retrait</option></select></div><div class="col-md-3 form-group"><label for="mpv-p-country">Pays (code ou nom)</label><input id="mpv-p-country" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-name">Nom</label><input id="mpv-p-name" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-province">Province</label><input id="mpv-p-province" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-commune">Commune ou cité</label><input id="mpv-p-commune" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-address">Adresse</label><input id="mpv-p-address" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-phone">Téléphone</label><input id="mpv-p-phone" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-openingHours">Horaires</label><input id="mpv-p-openingHours" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-latitude">Latitude</label><input id="mpv-p-latitude" class="form-control" /></div><div class="col-md-3 form-group"><label for="mpv-p-longitude">Longitude</label><input id="mpv-p-longitude" class="form-control" /></div></div>
+                <button class="btn btn-success btn-icon-text" type="submit"><i class="mdi mdi-map-marker-plus btn-icon-prepend"></i>Enregistrer</button>
+              </div></form>
+              <div class="card"><div class="card-body table-responsive">
+                <table class="table"><thead id="mpv-head"></thead><tbody id="mpv-rows"></tbody></table>
+              </div></div>
             </section>
             <section id="tvprog-view" hidden>
               <h1 class="page-title mb-3"><i class="mdi mdi-television-play" aria-hidden="true"></i> CashPay TV : programmes et annonces</h1>
@@ -3176,6 +3206,7 @@ L’équipe CashPay All</textarea>
     <script src="/button-icons.js" defer></script>
     <script src="/banners.js" defer></script>
     <script src="/tv-programs.js" defer></script>
+    <script src="/monpays-review.js" defer></script>
     <script src="/card-assign.js" defer></script>
     <script src="/api-keys.js" defer></script>
     <script src="/country-staff.js" defer></script>

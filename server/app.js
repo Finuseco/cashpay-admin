@@ -530,6 +530,21 @@ export function createApp({
       next(e);
     }
   });
+  app.get("/api/monpays-review", requireStaff, requireAdmin, async (req, res, next) => {
+    try {
+      res.json(await bannerRequest(config, req.admin, undefined, fetch, "monpays-network"));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post("/api/monpays-review", originGuard, requireStaff, requireAdmin, csrfGuard, async (req, res, next) => {
+    try {
+      res.json(await bannerRequest(config, req.admin, req.body || {}, fetch, "monpays-network"));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.get("/monpays-review.js", (_req, res) => res.sendFile(path.join(root, "public/monpays-review.js")));
   app.get("/tv-programs.js", (_req, res) => res.sendFile(path.join(root, "public/tv-programs.js")));
   app.get("/api/banners", requireStaff, requireAdmin, async (req, res, next) => {
     try {
@@ -1228,6 +1243,7 @@ export function createApp({
       "/service-requests",
       "/banners",
       "/tv-programs",
+      "/monpays-review",
       "/card-assign",
       "/api-keys",
       "/country-staff",
@@ -1253,6 +1269,7 @@ export function createApp({
               "/service-requests",
               "/banners",
               "/tv-programs",
+              "/monpays-review",
       "/tv-programs",
               "/card-assign",
               "/api-keys",
